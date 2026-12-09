@@ -1,3 +1,4 @@
+import { bucketObservations } from './verification.js';
 import { SHEET, YEAR_SHEETS, PWS } from './config.js';
 import { fetchPwsCurrent, fetchPwsHourly7, summaryFromReadings } from './pws.js';
 
@@ -245,6 +246,19 @@ export async function fetchMonthReadings(year, month) {
 export async function fetchYearReadings(year) {
   const { start, end } = yearRange(year);
   return fetchReadingsRange(start, end, year);
+}
+
+/** Meritve postaje za [start, end) (ms), po urah UTC; vsako leto ima svoj list. Uporabljata verifikacija in kombinirana napoved. */
+export async function fetchHourlyObservations(start, end, getter) {
+  const out = [];
+  const y0 = new Date(start).getFullYear();
+  const y1 = new Date(end - 1).getFullYear();
+  for (let y = y0; y <= y1; y++) {
+    const a = new Date(Math.max(start, new Date(y, 0, 1).getTime()));
+    const b = new Date(Math.min(end, new Date(y + 1, 0, 1).getTime()));
+    out.push(...await fetchReadingsRange(a, b, y));
+  }
+  return bucketObservations(out, getter);
 }
 
 export async function fetchRecentReadings(limit = 72) {

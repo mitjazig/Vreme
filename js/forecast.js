@@ -896,6 +896,29 @@ export async function fetchFirewoodForecast() {
   return { times: hourly.time.map((t) => Date.parse(`${t}Z`)), hourly: out, fetchedAt: Date.now() };
 }
 
+/** Urna temperatura po modelih za kombinirano napoved IKOPER43 (1 dan nazaj, 7 naprej; UTC). Brez ključa, CORS. */
+export async function fetchCombinedTemperature() {
+  const params = new URLSearchParams({
+    latitude: LAT, longitude: LON,
+    hourly: 'temperature_2m',
+    models: FORECAST_MODELS.map((m) => m.key).join(','),
+    timezone: 'UTC', past_days: '1', forecast_days: '7',
+  });
+  const res = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
+  if (!res.ok) throw new Error(`Open-Meteo HTTP ${res.status}`);
+  const json = await res.json();
+  const { hourly } = json;
+  if (!hourly?.time?.length) throw new Error('Ni urnih podatkov');
+  const models = {};
+  for (const m of FORECAST_MODELS) models[m.short] = hourly[`temperature_2m_${m.key}`] ?? [];
+  return {
+    times: hourly.time.map((t) => Date.parse(`${t}Z`)),
+    models,
+    elevation: json.elevation ?? null,
+    fetchedAt: Date.now(),
+  };
+}
+
 /** Morje (valovi, gladina) – točka v Koprskem zalivu; Open-Meteo Marine, brez ključa. */
 export async function fetchAlertMarine(lat, lon) {
   const params = new URLSearchParams({

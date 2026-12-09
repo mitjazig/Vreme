@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="sl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#070f1a" />
+    <meta name="description" content="Vreme v živo: nevihte, radar in zemljevid – IKOPER43 Koper" />
+    <title>Vreme v živo – Vreme Koper</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon-192.png" type="image/png" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+    <script>try{if(localStorage.getItem('vreme-contrast')==='high')document.documentElement.dataset.contrast='high'}catch(e){}</script>
+  </head>
+  <body class="page-forecast page-live">
+    <div class="bg-gradient" aria-hidden="true"></div>
+
+    <header class="header">
+      <div class="header__brand">
+        <p class="header__station">IKOPER43 · Vreme v živo</p>
+        <h1 class="header__title">Vreme v živo</h1>
+      </div>
+      <div class="header__actions">
+        <button type="button" class="btn btn--icon" data-contrast-toggle aria-pressed="false" title="Sončni kontrast" aria-label="Sončni kontrast">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+        <button type="button" id="btn-reload" class="btn btn--icon" aria-label="Osveži">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36" /><polyline points="21 3 21 9 15 9" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <nav class="sub-nav" aria-label="Postaja navigacija">
+      <a href="./forecast.html" class="sub-nav__link">📡 Napoved</a>
+      <a href="./live.html" class="sub-nav__link sub-nav__link--active">⚡ V živo</a>
+      <a href="./history.html" class="sub-nav__link">📅 Zgodovina</a>
+      <a href="./records.html" class="sub-nav__link">⭐ Rekordi</a>
+    </nav>
+
+    <main class="main main--forecast">
+      <section class="card" aria-label="Trenutna nevihtna aktivnost">
+        <div class="card__head">
+          <span class="card__icon" style="--tone:#fbbf24" aria-hidden="true">⛈️</span>
+          <div>
+            <h2 class="card__title">Trenutna nevihtna aktivnost</h2>
+            <p class="card__desc">Ločeno: model · satelit · radar · uradna opozorila</p>
+          </div>
+        </div>
+        <div id="storm-content" class="live-body"><p class="forecast-loading">Nalagam…</p></div>
+      </section>
+
+      <section class="card" aria-label="Interaktivni zemljevid">
+        <div class="card__head">
+          <span class="card__icon" style="--tone:#38bdf8" aria-hidden="true">🗺️</span>
+          <div>
+            <h2 class="card__title">Vremenski zemljevid</h2>
+            <p class="card__desc">Postaja IKOPER43 · krogi 5–100 km · radar · strele (satelit)</p>
+          </div>
+        </div>
+        <div id="live-root" class="live-body">
+          <div class="live-controls">
+            <label class="live-ctl"><input type="checkbox" data-layer="radar" checked /> Radar padavin</label>
+            <input class="live-op" type="range" min="10" max="100" value="70" data-op="radar" aria-label="Prosojnost radarja" />
+            <label class="live-ctl"><input type="checkbox" data-layer="li" checked /> Strele (satelit)</label>
+            <input class="live-op" type="range" min="10" max="100" value="100" data-op="li" aria-label="Prosojnost sloja strel" />
+            <label class="live-ctl"><input type="checkbox" data-layer="rings" checked /> Krogi 5–100 km</label>
+            <span class="live-actions">
+              <button type="button" class="fw-toggle__btn" data-action="home">Koper</button>
+              <button type="button" class="fw-toggle__btn" data-action="fullscreen" aria-pressed="false">Celozaslonsko</button>
+            </span>
+          </div>
+          <div class="live-map-wrap">
+            <div id="live-map" class="live-map" role="application" aria-label="Vremenski zemljevid"></div>
+            <p id="live-map-msg" class="live-map-msg">Nalagam zemljevid…</p>
+          </div>
+          <div id="live-status" class="live-status" aria-live="polite"></div>
+          <div class="live-legend">
+            <span class="live-legend__item"><i class="live-sw live-sw--radar"></i> radar: šibke → močne padavine</span>
+            <span class="live-legend__item"><i class="live-sw live-sw--ring"></i> krogi: 5 · 10 · 25 · 50 · 100 km od postaje</span>
+            <span class="live-legend__item live-legend__li">Strele (MTG-LI): barvna lestvica
+              <img alt="Legenda sloja strel (EUMETSAT MTG-LI)" loading="lazy" width="320" height="40"
+                src="https://view.eumetsat.int/geoserver/ows?service=WMS&amp;version=1.3.0&amp;request=GetLegendGraphic&amp;format=image%2Fpng&amp;width=640&amp;height=80&amp;layer=mtg_fd%3Ali_afa" />
+            </span>
+          </div>
+          <p class="live-hint">Viri: radar © <a class="inline-link" href="https://www.rainviewer.com" target="_blank" rel="noopener">RainViewer</a>, strele © <a class="inline-link" href="https://www.eumetsat.int" target="_blank" rel="noopener">EUMETSAT</a> (MTG-LI), podlaga © <a class="inline-link" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. Klik na zemljevid pokaže razdaljo in smer od postaje. Satelitski sloj prikazuje utripe z zakasnitvijo; ni seznam posameznih strel. Odsotnost zaznav ne pomeni odsotnosti nevarnosti.</p>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Glavna navigacija">
+      <a href="./" class="bottom-nav__link">
+        <svg class="bottom-nav__svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 3v9m0 0 7.5-4.5M12 12 4.5 7.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+        </svg>
+        Zdaj
+      </a>
+      <a href="./forecast.html" class="bottom-nav__link bottom-nav__link--active">
+        <svg class="bottom-nav__svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 13v7"/><path d="M8.56 9.56a6 6 0 0 0 0 4.88M15.44 9.56a6 6 0 0 1 0 4.88"/><path d="M5.12 6.12a11 11 0 0 0 0 11.76M18.88 6.12a11 11 0 0 1 0 11.76"/><circle cx="12" cy="13" r="1.5" fill="currentColor" stroke="none"/>
+        </svg>
+        Napoved
+      </a>
+      <a href="./lokacija.html" class="bottom-nav__link">
+        <svg class="bottom-nav__svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/><circle cx="12" cy="9" r="2.5"/>
+        </svg>
+        Lokacija
+      </a>
+      <a href="./postaje.html" class="bottom-nav__link">
+        <svg class="bottom-nav__svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        Postaje
+      </a>
+      <a href="./sreca.html" class="bottom-nav__link">
+        <svg class="bottom-nav__svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/>
+        </svg>
+        Kraji
+      </a>
+    </nav>
+
+    <script type="module" src="js/live-page.js"></script>
+  </body>
+</html>
