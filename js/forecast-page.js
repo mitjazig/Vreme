@@ -1133,7 +1133,7 @@ function renderWarnings(warnings) {
   const card = document.getElementById('warn-card');
   if (!el) return;
   if (!warnings?.length) {
-    el.innerHTML = '<p class="warn-none">✅ Ni opozoril za naslednjih 16 dni.</p>';
+    el.innerHTML = '<p class="warn-none">✅ Naš izračun ne zaznava izrednih pojavov v naslednjih 16 dneh.</p>';
     return;
   }
   const LEVEL_COLOR = { yellow: '#fbbf24', orange: '#f97316', red: '#f43f5e' };
