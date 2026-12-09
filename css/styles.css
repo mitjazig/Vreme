@@ -4884,3 +4884,6 @@ html[data-contrast="high"] .meteogram-day.is-wide {
 #agro-base { background:transparent; color:inherit; border:1px solid rgba(148,163,184,.4); border-radius:6px; font:inherit; }
 .agro-legend { display:flex; flex-wrap:wrap; gap:.3rem .9rem; margin-top:.6rem; font-size:.72rem; color:var(--muted,#94a3b8); }
 .agro-leg i { display:inline-block; width:.7rem; height:.7rem; border-radius:2px; margin-right:.3rem; vertical-align:-1px; }
+.agro-form { display:flex; flex-wrap:wrap; gap:.6rem 1rem; margin-bottom:.4rem; }
+.agro-form label { display:flex; flex-direction:column; gap:.2rem; font-size:.78rem; color:var(--muted,#94a3b8); }
+.agro-form select { background:rgba(15,23,42,.6); color:inherit; border:1px solid rgba(148,163,184,.4); border-radius:8px; padding:.35rem .5rem; font:inherit; font-size:.9rem; }

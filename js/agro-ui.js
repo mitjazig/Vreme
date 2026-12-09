@@ -5,6 +5,8 @@ import { monthlyTotals, indexAt, indexSeries, lastCompleteMonth, classify, CLASS
 import { rainLastHours, sumPeriod, waterBalance, cumulativeBalance, monthlyBalance, dryStreak, forecastRain, periodDays, addDays } from './agro-water.js';
 import { gddSeries, seasonStats, GDD_METHOD } from './agro-gdd.js';
 import { agroBrief } from './agro-brief.js';
+import { CROPS, CROPS_NO_SOURCE, STAGES, KC_SOURCE } from './agro-crops.js';
+import { cropNeed } from './agro-irrigation.js';
 import { whenText } from './alerts-engine.js';
 import { CHART, baseChartOptions } from './chart-theme.js';
 
@@ -30,6 +32,8 @@ let gddBase = AGRO.gddDefaultBase;
 let stats = null;
 let statsPending = false;
 let spiScale = 3;
+let irrCrop = 'tomato';
+let irrStage = '';
 
 /* ——— izračun pogleda ——— */
 function compute(d) {
@@ -190,6 +194,7 @@ function soilWaterHtml(v, d) {
   const per = v.periods.map((p) => `<tr><th scope="row">${p.n} dni</th><td>${p.wb.enough ? `${f0(p.wb.p)} mm` : '–'}</td><td>${p.wb.enough ? `${f0(p.wb.et0)} mm` : '–'}</td><td>${p.wb.enough ? `<strong class="${p.wb.balance < 0 ? 'agro-neg' : 'agro-pos'}">${sgn(p.wb.balance)} mm</strong>` : '<span class="muted">premalo podatkov</span>'}</td></tr>`).join('');
   const btn = (n, l) => `<button type="button" class="fw-toggle__btn" data-agro-days="${n}" aria-pressed="${n === chartDays}">${l}</button>`;
   return `<div class="agro-grid">${soilCard(v)}${waterCard(v)}</div>
+    ${irrigationCard()}
     <section class="card agro-card"><div class="card__head"><span class="card__icon" aria-hidden="true">📊</span><div><h3 class="card__title">Padavine, ET₀ in kumulativna bilanca</h3><p class="card__desc">${src('station')} ${src('reanalysis')} ${src('model')} · svetlejši stolpci = danes in napoved</p></div></div>
       <div class="agro-body"><div class="fw-toggle" role="group" aria-label="Obdobje">${btn(30, '30 dni')}${btn(90, '90 dni')}${btn(0, 'od 1. 1.')}</div>
       <div class="agro-chart"><canvas id="agro-water-chart" role="img" aria-label="Dnevne padavine, evapotranspiracija in kumulativna vodna bilanca"></canvas></div></div></section>
@@ -203,7 +208,7 @@ function soilWaterHtml(v, d) {
       <p><strong>Klimatska vodna bilanca</strong> = padavine − referenčna evapotranspiracija ET₀ (FAO-56 Penman–Monteith, kot jo izračuna Open-Meteo). Ni popolna bilanca parcele in ni razglasitev suše. Padavine in ET₀ sta lahko iz različnih virov (označeno).</p>
       <p><strong>Sušno obdobje:</strong> zaporedni dnevi z manj kot ${AGRO.dryDayMm} mm padavin; dan brez podatka prekine štetje.</p>
       <p><strong>Tla:</strong> modelska ocena za mrežno točko, ne za vašo parcelo. Vlažnost prikazujemo v m³/m³ z razponom zadnjih 14 dni; kategorij (suho/vlažno) ne podajamo, ker jih brez lastnosti tal in kulture ni mogoče utemeljeno določiti.</p>
-      <p>SPI/SPEI, namakalni indeks, indeks pozebe po kulturah in rastlinski moduli še niso vključeni.</p></div></details>`;
+      <p>Potencialna vodna potreba kulture: ETc = Kc · ET₀ (FAO-56), brez kategorij in brez količin namakanja. Indeks pozebe po kulturah in drugi rastlinski moduli še niso vključeni.</p></div></details>`;
 }
 
 
@@ -288,6 +293,40 @@ async function loadStats(force = false) {
   } finally { statsPending = false; }
 }
 
+/* ——— Potencialna vodna potreba kulture (9B-2) ——— */
+const rng = (o, f = f0) => (Math.abs(o.hi - o.lo) < 0.05 ? f(o.lo) : `${f(o.lo)}–${f(o.hi)}`);
+const sgnR = (o) => {
+  const one = (v) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(0)}`;
+  return Math.abs(o.hi - o.lo) < 0.5 ? one(o.lo) : `${one(o.lo)} do ${one(o.hi)}`;
+};
+function irrigationBody() {
+  const n = cropNeed(data.days, data.todayKey, irrCrop, irrStage || null);
+  const kcTxt = n.kc ? (n.kc.known ? f2(n.kc.lo) : `${f2(n.kc.lo)}–${f2(n.kc.hi)} (faza ni izbrana)`) : '–';
+  let table;
+  if (n.status === 'nodata') table = '<p class="verif-msg">Premalo podatkov o padavinah ali ET₀ za zadnjih 7 dni. Potrebe ni mogoče oceniti; to ne pomeni, da je majhna.</p>';
+  else {
+    const row = (lbl, w, fut) => `<tr><th scope="row">${lbl}</th><td>${w.enough ? `${rng(w.etc)} mm` : '–'}</td><td>${w.enough ? `${f0(w.p)} mm${fut ? ' (model)' : ''}` : '–'}</td><td>${w.enough ? `<strong class="${w.d.hi < 0 ? 'agro-pos' : 'agro-neg'}">${sgnR(w.d)} mm</strong>` : '<span class="muted">premalo podatkov</span>'}</td></tr>`;
+    table = `<table class="agro-tbl agro-tbl--wide"><thead><tr><th></th><th>ETc</th><th>Padavine</th><th>ETc − P</th></tr></thead><tbody>${row('7 dni nazaj', n.past7, false)}${row('14 dni nazaj', n.past14, false)}${row('7 dni naprej', n.next7, true)}</tbody></table>
+      <p class="agro-line">Dnevna potencialna potreba (7 dni nazaj): <strong>${n.past7.enough ? `${rng({ lo: n.past7.etc.lo / n.past7.have, hi: n.past7.etc.hi / n.past7.have }, f1)} mm/dan` : '–'}</strong> · ET₀ ${n.past7.enough ? f0(n.past7.et0) : '–'} mm</p>`;
+  }
+  return `<div class="agro-form"><label>Kultura <select id="agro-crop">${CROPS.map((c) => `<option value="${c.id}" ${c.id === irrCrop ? 'selected' : ''}>${c.label}</option>`).join('')}${CROPS_NO_SOURCE.map((c) => `<option value="${c.id}" disabled>${c.label} (ni v viru)</option>`).join('')}</select></label>
+    <label>Faza rasti <select id="agro-stage"><option value="">ni izbrana (razpon)</option>${STAGES.map((st) => `<option value="${st.id}" ${st.id === irrStage ? 'selected' : ''}>${st.label}</option>`).join('')}</select></label></div>
+    <p class="agro-line">Kc: <strong>${kcTxt}</strong>${n.crop?.note ? ` <span class="muted">(${esc(n.crop.note)})</span>` : ''}</p>${table}
+    <p class="agro-note">Kategorije potrebe (majhna/zmerna/povečana) <strong>niso opredeljene</strong>, ker za to ni citiranega vira; prikazane so le številke. ETc je potencialna poraba vode kulture v standardnih razmerah, <strong>ne priporočilo za namakanje</strong>: količine v mm za parcelo ni mogoče podati brez tal, korenin, zaloge vode in učinkovitosti namakanja. Faze rasti ne določamo po datumu; izbereš jo sam. Prikaz ne preverja, ali je kultura zdaj v rasti (pozimi je vrednost zgolj računska). Padavine so surove (odtok in prestrezanje nista upoštevana). Kc: ${KC_SOURCE}, za subhumidno podnebje; v vetrovnih in sušnih razmerah (burja) je dejanska poraba lahko višja. Napoved je modelska.</p>`;
+}
+function irrigationCard() {
+  return card('Potencialna vodna potreba kulture', '🥕', `<div id="agro-irr">${irrigationBody()}</div>`, `${src('calc')} ${src('station')} ${src('reanalysis')} ${src('model')}`);
+}
+function bindIrrigation(root) {
+  const host = root.querySelector('#agro-irr');
+  if (!host) return;
+  const rebind = () => {
+    host.querySelector('#agro-crop')?.addEventListener('change', (e) => { irrCrop = e.target.value; host.innerHTML = irrigationBody(); rebind(); });
+    host.querySelector('#agro-stage')?.addEventListener('change', (e) => { irrStage = e.target.value; host.innerHTML = irrigationBody(); rebind(); });
+  };
+  rebind();
+}
+
 function statusHtml(d) {
   const errs = Object.entries(d.errors ?? {});
   const stale = Date.now() - d.fetchedAt > AGRO.staleAfterMin * 60_000;
@@ -317,6 +356,7 @@ function render() {
   document.querySelectorAll('[data-agro-tab]').forEach((b) => { b.onclick = () => show(b.dataset.agroTab); });
   root.querySelector('#agro-base')?.addEventListener('change', (e) => { gddBase = Number(e.target.value); const keep = document.querySelector('[data-agro-tab][aria-selected="true"]')?.dataset.agroTab ?? 'pregled'; render(); show(keep); });
   root.querySelectorAll('[data-agro-days]').forEach((b) => b.addEventListener('click', () => { chartDays = Number(b.dataset.agroDays); root.querySelectorAll('[data-agro-days]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); waterChart(); }));
+  bindIrrigation(root);
   const cur = document.querySelector('[data-agro-tab][aria-selected="true"]')?.dataset.agroTab ?? 'pregled';
   show(cur);
 }
