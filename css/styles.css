@@ -4571,3 +4571,39 @@ html[data-contrast="high"] .meteogram-day.is-wide {
 @media (max-width: 375px) {
   .chart-wrap--meteogram { height: 200px; }
 }
+
+/* Vreme na kratko */
+.outlook { min-height: 7.5rem; }
+.outlook__list { margin: 0 0 .5rem; padding-left: 1.1rem; display: grid; gap: .35rem; line-height: 1.45; }
+.source-line { margin: .25rem 0 .75rem; font-size: .75rem; line-height: 1.8; color: var(--text-muted, #94a3b8); }
+.src-tag { display: inline-block; padding: 0 .4rem; border-radius: 999px; font-size: .68rem; font-weight: 600; border: 1px solid currentColor; }
+.src-tag--meas { color: #34d399; }
+.src-tag--fc { color: #7dd3fc; }
+.src-tag--calc { color: #a78bfa; }
+.src-tag--off { color: #f59e0b; }
+
+/* Barve ikon kartic iz ene spremenljivke (--tone) */
+.card__icon[style*="--tone"] {
+  background: color-mix(in srgb, var(--tone) 15%, transparent);
+  color: var(--tone);
+}
+
+/* Mobilno: najmanjša berljiva pisava in tipke ≥ 44 px */
+@media (max-width: 767px) {
+  .anom-item__clim, .anom-item__lbl, .dh-card__rain, .dh-card__wind, .dh-card__year,
+  .glance__k, .moon-pill__next, .moon-tide, .now-stat__lbl, .now-stat__sub,
+  .othis-item__kind, .sun-arc__daylen, .tide-note, .src-tag, .header__station,
+  .dh-header__date, .ms-lbl, .now-panel__feel {
+    font-size: max(0.75rem, 12px);
+  }
+  .brief-link, .inline-link, .important-list__link, .btn--ghost {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .footer a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+/* Rezerviran prostor proti premikanju postavitve med nalaganjem */
+.brief-content { min-height: 4.5rem; }
+.bora-content, .skill-content { min-height: 5rem; }

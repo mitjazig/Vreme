@@ -1,4 +1,4 @@
-const CACHE = 'vreme-pwa-static-v63';
+const CACHE = 'vreme-pwa-static-v65';
 
 const PWS_STATION = 'IKOPER43';
 const PWS_API_KEY = '422e0bf8dee443c2ae0bf8dee4e3c22c';
@@ -18,6 +18,7 @@ const ASSETS = [
   './js/sheets.js',
   './js/pws.js',
   './js/brief.js',
+  './js/outlook.js',
   './js/folk.js',
   './js/onthisday.js',
   './js/weather-thresholds.js',

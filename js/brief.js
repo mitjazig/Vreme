@@ -2,18 +2,7 @@
  * Dnevni brief – 3 kratki stavki iz postaje (in opcijsko snega).
  */
 
-function rainTodayMm(readings) {
-  if (!readings?.length) return 0;
-  const fmt = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Ljubljana' });
-  const today = fmt.format(new Date());
-  let max = 0;
-  for (const r of readings) {
-    if (!r.time || r.precipTotal == null) continue;
-    if (fmt.format(r.time) !== today) continue;
-    if (r.precipTotal > max) max = r.precipTotal;
-  }
-  return max;
-}
+import { rainTodayMm } from './weather-summary.js';
 
 function tipFor({ latest, bora, rainMm, summary }) {
   const t = latest?.temp;

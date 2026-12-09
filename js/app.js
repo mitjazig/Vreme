@@ -19,6 +19,7 @@ import { humidityComfort } from './weather-comfort.js';
 import { buildTodayBullets, buildImportantHighlights } from './weather-summary.js';
 import { compareWithYesterday, pressureTrend, chartDaySummary } from './weather-comparisons.js';
 import { buildDayTimeline, rainOutlook } from './weather-events.js';
+import { buildOutlook } from './outlook.js';
 import { saveWeatherContext } from './weather-context.js';
 import { msToKmh } from './weather-thresholds.js';
 import './site-nav.js';
@@ -441,16 +442,37 @@ function renderStationStatus(latest) {
     <span class="station-status__detail">${st.detail}</span>`;
 }
 
+let briefCtx = { latest: null, summary: null };
+
+function fmtClock(d) {
+  return d ? d.toLocaleTimeString('sl-SI', { hour: '2-digit', minute: '2-digit' }) : null;
+}
+
+/** Vreme na kratko: napoved (Open-Meteo) + izmerjeno (postaja); ob napaki brez številk. */
+function renderOutlook(hourly, fetchedAt) {
+  const el = document.getElementById('outlook-content');
+  if (!el) return;
+  const out = buildOutlook({ hourly, summary: briefCtx.summary });
+  const obs = briefCtx.latest?.time ? fmtClock(new Date(briefCtx.latest.time)) : null;
+  const src = `<p class="source-line"><span class="src-tag src-tag--meas">izmerjeno</span> postaja IKOPER43${obs ? ` ob ${obs}` : ' – ni časa meritve'} · `
+    + (out ? `<span class="src-tag src-tag--fc">napoved</span> Open-Meteo, posodobljeno ${fmtClock(fetchedAt)} · <span class="src-tag src-tag--calc">izračun</span> besedilo in okno za aktivnosti` : '<span class="src-tag src-tag--off">napoved ni na voljo</span>')
+    + '</p>';
+  el.innerHTML = out
+    ? `<ul class="outlook__list">${out.items.map((t) => `<li>${t}</li>`).join('')}</ul>${src}`
+    : `<p class="forecast-loading">Napoved trenutno ni na voljo – spodaj so izmerjeni podatki postaje.</p>${src}`;
+}
+
 function renderBrief(latest, summary, readings) {
+  briefCtx = { latest, summary };
   const el = document.getElementById('brief-content');
   const sub = document.getElementById('brief-sub');
   if (!el) return;
   const bora = calcBoraJugo(latest);
   const bullets = buildTodayBullets({ latest, summary, readings, bora });
   if (sub) {
-    sub.textContent = new Date().toLocaleDateString('sl-SI', {
+    sub.textContent = `Rakitovec · ${new Date().toLocaleDateString('sl-SI', {
       weekday: 'long', day: 'numeric', month: 'long',
-    });
+    })}`;
   }
   if (!bullets.length) {
     el.innerHTML = '<p class="forecast-loading">Podatek trenutno ni na voljo.</p>';
@@ -521,6 +543,7 @@ async function renderTimelineAndRain(readings) {
       fetchHourlyForecast().catch(() => null),
     ]);
   } catch { /* ignore */ }
+  renderOutlook(hourly, new Date());
 
   if (card && el) {
     const events = buildDayTimeline(readings, windFc);

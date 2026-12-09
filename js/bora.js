@@ -22,7 +22,7 @@ export function gustLevel(gustMs) {
   return { score: 5, label: 'Orkanska', cls: 'bora--extreme', intensity: 'zelo močno' };
 }
 
-function classifyDir(dir, gustMs) {
+export function classifyDir(dir, gustMs) {
   const isBora = inRange(dir, 0, 80);
   const isJugo = inRange(dir, 100, 200);
   if (gustMs < GUST_MS.calm) return 'mirno';
