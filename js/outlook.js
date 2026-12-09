@@ -50,7 +50,13 @@ const isWet = (h) => (h.precip ?? 0) >= 0.1 && (h.precipProb ?? 100) >= 40;
 
 function rainSentence(today) {
   const wins = windows(today, isWet);
-  if (!wins.length) return { text: 'Padavin ne pričakujemo.', rain: false };
+  if (!wins.length) {
+    const drizzle = today.some((h) => (h.code >= 51 && h.code <= 67) || (h.code >= 80 && h.code <= 82));
+    return {
+      text: drizzle ? 'Večjih padavin ne pričakujemo, možno le rahlo rosenje (količina zanemarljiva).' : 'Padavin ne pričakujemo.',
+      rain: false,
+    };
+  }
   const first = wins[0];
   const last = wins[wins.length - 1];
   const mm = today.reduce((s, h) => s + (isWet(h) ? h.precip : 0), 0);
