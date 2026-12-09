@@ -1,4 +1,4 @@
-const CACHE = 'vreme-pwa-static-v83';
+const CACHE = 'vreme-pwa-static-v84';
 
 const PWS_STATION = 'IKOPER43';
 const PWS_API_KEY = '422e0bf8dee443c2ae0bf8dee4e3c22c';
@@ -9,6 +9,7 @@ const ASSETS = [
   './history.html',
   './forecast.html',
   './live.html',
+  './agro.html',
   './records.html',
   './lokacija.html',
   './sreca.html',
@@ -36,6 +37,13 @@ const ASSETS = [
   './js/live-geo.js',
   './js/live-map.js',
   './js/live-page.js',
+  './js/agro-page.js',
+  './js/agro-config.js',
+  './js/agro-water.js',
+  './js/agro-gdd.js',
+  './js/agro-brief.js',
+  './js/agro-data.js',
+  './js/agro-ui.js',
   './js/verification.js',
   './js/verification-ui.js',
   './js/folk.js',
