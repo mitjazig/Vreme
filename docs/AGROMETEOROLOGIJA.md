@@ -1,4 +1,4 @@
-# Agrometeorologija (faze 9A, 9B-1)
+# Agrometeorologija (faze 9A, 9B-1, 9B-2)
 
 Stran `agro.html` (Pregled, Tla in voda). Vse v odjemalcu, podatki samo v pomnilniku.
 
@@ -26,3 +26,11 @@ Stran `agro.html` (Pregled, Tla in voda). Vse v odjemalcu, podatki samo v pomnil
 - Razredi: ≥2 skrajno vlažno, 1,5–1,99 zelo vlažno, 1–1,49 zmerno vlažno, (−1, 1) običajno, −1 do −1,49 zmerno suho, −1,5 do −1,99 zelo suho, ≤−2 skrajno suho.
 - Brez vrednosti, če je < 30 let reference ali okno nepopolno. Ni uradna razglasitev suše.
 - Datoteke: `js/agro-spi.js`, `tests/agro-spi.test.mjs`.
+
+## 9B-2: potencialna vodna potreba kulture
+- **ETc = Kc · ET₀** (FAO-56, en. 58). Kc iz FAO-56, Tab. 12 (Allen idr. 1998) za 15 skupin kultur (paradižnik, paprika, kumare, bučke, krompir, solata, čebula, česen, fižol, grah, jagode, oljka, vinska trta, jablana/češnja/hruška, breskev/marelica). **Smokve ni v tabeli, zato ni vključena** (Kc se ne ugiba).
+- Faza rasti (začetna/srednja/pozna) jo izbere uporabnik; brez izbire se prikaže **razpon** ETc med najnižjim in najvišjim Kc. Faze se ne izpeljuje iz datuma. Izbira se ne shranjuje.
+- Okna: 7 in 14 dni nazaj, 7 dni naprej (model). **ETc − P** = klimatska primerjava, ne bilanca parcele. Padavine so surove.
+- **Kategorije potrebe niso opredeljene** (ni citiranega vira za meje); prikazane so samo številke. Premalo podatkov (< 80 % dni v oknu) → »premalo podatkov«, ne »majhna potreba«.
+- Kc velja za subhumidno podnebje (RHmin 45 %, veter 2 m/s); v burji in suši je lahko dejanska poraba večja.
+- Datoteke: `js/agro-crops.js`, `js/agro-irrigation.js`, `tests/agro-irrigation.test.mjs`.
