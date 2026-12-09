@@ -20,10 +20,16 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/styles.css" />
+    <link rel="modulepreload" href="js/config.js" />
+    <link rel="modulepreload" href="js/sheets.js" />
+    <link rel="modulepreload" href="js/forecast.js" />
+    <link rel="modulepreload" href="js/pws.js" />
+    <link rel="modulepreload" href="js/charts.js" />
+    <link rel="modulepreload" href="js/outlook.js" />
     <script>
       try { if (localStorage.getItem('vreme-contrast') === 'high') document.documentElement.dataset.contrast = 'high'; } catch (e) {}
     </script>
-    <script src="vendor/chart.umd.min.js"></script>
+    <script src="vendor/chart.umd.min.js" defer></script>
   </head>
   <body>
     <div class="bg-gradient" aria-hidden="true"></div>

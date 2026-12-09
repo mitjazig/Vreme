@@ -1,5 +1,5 @@
 /** Povečaj ob večjih popravkih – počisti star predpomnilnik v brskalniku */
-export const APP_VERSION = '1.10.2';
+export const APP_VERSION = '1.10.3';
 
 /** Weather Underground PWS (ključ gre tudi v sw.js za proxy) */
 export const PWS = {
