@@ -1,4 +1,4 @@
-const CACHE = 'vreme-pwa-static-v82';
+const CACHE = 'vreme-pwa-static-v83';
 
 const PWS_STATION = 'IKOPER43';
 const PWS_API_KEY = '422e0bf8dee443c2ae0bf8dee4e3c22c';
@@ -29,6 +29,10 @@ const ASSETS = [
   './js/firewood-data.js',
   './js/firewood-ui.js',
   './js/moon-wood.js',
+  './js/combined-config.js',
+  './js/combined.js',
+  './js/combined-data.js',
+  './js/combined-ui.js',
   './js/live-geo.js',
   './js/live-map.js',
   './js/live-page.js',

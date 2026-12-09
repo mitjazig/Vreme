@@ -3,10 +3,10 @@
  * Vse se računa v brskalniku; podatki se hranijo samo v pomnilniku (brez trajnega shranjevanja).
  */
 import { FORECAST_MODELS, fetchPreviousRunsHourly } from './forecast.js';
-import { fetchReadingsRange } from './sheets.js';
+import { fetchHourlyObservations } from './sheets.js';
 import { CHART, baseChartOptions } from './chart-theme.js';
 import {
-  VARIABLES, bucketObservations, pairSeries, commonPairs, computeStats,
+  VARIABLES, pairSeries, commonPairs, computeStats,
   rankModels, dailyAggregate, summarize, MIN_COMPARISONS, MIN_COVERAGE,
 } from './verification.js';
 
@@ -28,19 +28,6 @@ const pct = (v) => (v == null ? '—' : `${Math.round(v * 100)} %`);
 const dayLbl = (t) => new Date(t).toLocaleDateString('sl-SI', { timeZone: TZ, day: 'numeric', month: 'numeric' });
 const hourLbl = (t) => new Date(t).toLocaleString('sl-SI', { timeZone: TZ, day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
 
-/** Meritve postaje za [start, end) – po koledarskih letih (vsako leto ima svoj list). */
-async function fetchObservations(start, end) {
-  const out = [];
-  const y0 = new Date(start).getFullYear();
-  const y1 = new Date(end - 1).getFullYear();
-  for (let y = y0; y <= y1; y++) {
-    const a = new Date(Math.max(start, new Date(y, 0, 1).getTime()));
-    const b = new Date(Math.min(end, new Date(y + 1, 0, 1).getTime()));
-    out.push(...await fetchReadingsRange(a, b, y));
-  }
-  return bucketObservations(out, VAR.obs);
-}
-
 /** Podatki za obdobje; ponovna uporaba večjega že naloženega obdobja, brez podvojenih zahtevkov. */
 function loadData(days) {
   for (const [d, p] of cache) {
@@ -51,7 +38,7 @@ function loadData(days) {
     let obs = null;
     let obsError = null;
     try {
-      obs = await fetchObservations(fc.start, fc.end);
+      obs = await fetchHourlyObservations(fc.start, fc.end, VAR.obs);
     } catch (e) {
       obsError = e.message;
     }

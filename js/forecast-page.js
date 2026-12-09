@@ -2,6 +2,7 @@ import { initPwaUpdates } from './pwa-update.js';
 import { initContrast } from './contrast.js';
 import { getFireDanger, loadAlerts } from './alerts-data.js';
 import { renderDetailAlerts } from './alerts-ui.js';
+import { lazyInitCombined } from './combined-ui.js';
 import { fetchForecast, fetchHourlyForecast, fetchSeaTemp, wmoIcon, wmoLabel, fetchAirQuality, calcTides, fetchLocationForecast, reverseGeocode, fetchWarnings, fetchWindyWaves, fetchWindForecast, fetchModelComparison, fetchFreezingLevel, fetchSnowForecast, fetchMeteogramEnsemble } from './forecast.js';
 import { moonPhase, STATION_LAT, STATION_LON } from './astro.js';
 import { initNotifications, notifyWarnings } from './notifications.js';
@@ -1360,6 +1361,9 @@ async function init() {
 
   // Satelit
   initSatellite();
+
+  // Kombinirana napoved IKOPER43 (lazy)
+  lazyInitCombined();
 }
 
 init();
