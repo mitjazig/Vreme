@@ -22,6 +22,7 @@ import { buildDayTimeline, rainOutlook } from './weather-events.js';
 import { buildOutlook } from './outlook.js';
 import { initVerification } from './verification-ui.js';
 import { loadAlerts } from './alerts-data.js';
+import { initFirewood } from './firewood-ui.js';
 import { renderHomeAlerts } from './alerts-ui.js';
 import { saveWeatherContext } from './weather-context.js';
 import { msToKmh } from './weather-thresholds.js';
@@ -1139,6 +1140,7 @@ function renderCharts(readings) {
 
 /** Lokalna opozorila: ob nalaganju in ob vsaki osvežitvi (viri so predpomnjeni 15 min). */
 async function refreshAlerts() {
+  initFirewood();
   try {
     lastAlerts = await loadAlerts();
     renderHomeAlerts(lastAlerts);

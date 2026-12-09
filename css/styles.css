@@ -4747,3 +4747,50 @@ html[data-contrast="high"] .meteogram-day.is-wide {
 @media (min-width: 1024px) {
   body:has(.layer--now) .alerts-home { grid-column: 1 / -1; }
 }
+
+/* Žaganje in priprava drv (vreme) + lunin koledar (izročilo) */
+.fw-toggle { display: flex; gap: .4rem; margin-bottom: .7rem; flex-wrap: wrap; }
+.fw-toggle__btn { min-height: 40px; padding: 0 .9rem; border-radius: 999px; border: 1px solid rgba(148,163,184,.35); background: transparent; color: var(--text); font: inherit; font-size: .8rem; cursor: pointer; }
+.fw-toggle__btn[aria-pressed="true"] { border-color: #d97706; background: rgba(217,119,6,.18); font-weight: 600; }
+.fw-hero { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; margin-bottom: .4rem; }
+.fw-hero__score { font-size: 2.4rem; font-weight: 700; line-height: 1; }
+.fw-hero__of { font-size: 1rem; opacity: .6; margin-left: .1rem; }
+.fw-hero__label { font-weight: 600; }
+.fw-hero__now { font-size: .78rem; color: var(--muted); }
+.fw-summary { margin: .7rem 0 .5rem; font-size: .88rem; line-height: 1.55; }
+.fw-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .2rem 0 .6rem; }
+.fw-chip { font-size: .74rem; padding: .2rem .6rem; border-radius: 999px; border: 1px solid rgba(148,163,184,.3); }
+.fw-chip em { font-style: normal; color: var(--muted); }
+.fw-chip--critical { border-color: #fb7185; color: #fb7185; }
+.fw-details { margin-top: .6rem; border-top: 1px solid rgba(148,163,184,.18); padding-top: .4rem; }
+.fw-details > summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; font-size: .82rem; font-weight: 600; }
+.fw-strip { display: flex; align-items: flex-end; gap: 1px; height: 54px; margin: .5rem 0 0; }
+.fw-cell { flex: 1; min-width: 2px; border-radius: 2px 2px 0 0; }
+.fw-ticks { position: relative; height: 1.2rem; font-size: .65rem; color: var(--muted); }
+.fw-tick { position: absolute; top: 2px; transform: translateX(2px); }
+.fw-days { list-style: none; margin: .5rem 0; padding: 0; display: grid; gap: .25rem; }
+.fw-day { display: grid; grid-template-columns: 5.2rem 2.2rem 1fr auto auto; align-items: center; gap: .5rem; padding: .35rem .5rem; border-radius: 8px; font-size: .8rem; border: 1px solid transparent; }
+.fw-day--both { border-color: #a78bfa; background: rgba(167,139,250,.1); }
+.fw-day__score { font-weight: 700; text-align: right; }
+.fw-day__why { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fw-star { color: #fbbf24; }
+.fw-legend { font-size: .72rem; color: var(--muted); line-height: 1.7; margin: .5rem 0; }
+.fw-note { font-size: .72rem; color: var(--muted); line-height: 1.6; margin: .6rem 0 0; }
+.fw-moon__now { display: flex; gap: .8rem; align-items: center; margin: .4rem 0; font-size: .84rem; line-height: 1.5; }
+.fw-moon__emoji { font-size: 2.4rem; }
+.fw-moon__rate { font-size: .84rem; line-height: 1.7; margin: .4rem 0; }
+.fw-pill { font-size: .7rem; padding: .05rem .55rem; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+.fw-pill--ugodno { border-color: #a78bfa; color: #c4b5fd; }
+.fw-pill--nevtralno { border-color: rgba(148,163,184,.5); color: var(--muted); }
+.fw-uses { width: 100%; border-collapse: collapse; font-size: .78rem; margin: .5rem 0; }
+.fw-uses th { text-align: left; font-weight: 400; padding: .3rem .4rem .3rem 0; }
+.fw-uses td { padding: .3rem 0; }
+.fw-mgrid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; margin: .6rem 0; }
+.fw-mcell { display: flex; flex-direction: column; align-items: center; padding: 2px 0; border-radius: 6px; border: 1px solid var(--mc); font-size: .7rem; line-height: 1.25; }
+.fw-mcell__e { font-size: 1rem; }
+@media (max-width: 767px) {
+  .fw-day { grid-template-columns: 4.6rem 2rem 1fr auto; }
+  .fw-day .fw-star { display: none; }
+  .fw-mgrid { grid-template-columns: repeat(6, 1fr); }
+}
+.firewood-content { padding: 0.75rem 1rem 1rem; }

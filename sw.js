@@ -1,4 +1,4 @@
-const CACHE = 'vreme-pwa-static-v79';
+const CACHE = 'vreme-pwa-static-v81';
 
 const PWS_STATION = 'IKOPER43';
 const PWS_API_KEY = '422e0bf8dee443c2ae0bf8dee4e3c22c';
@@ -23,6 +23,11 @@ const ASSETS = [
   './js/alerts-engine.js',
   './js/alerts-data.js',
   './js/alerts-ui.js',
+  './js/firewood-config.js',
+  './js/firewood.js',
+  './js/firewood-data.js',
+  './js/firewood-ui.js',
+  './js/moon-wood.js',
   './js/verification.js',
   './js/verification-ui.js',
   './js/folk.js',

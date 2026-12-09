@@ -848,6 +848,54 @@ export async function fetchAlertForecast() {
   return { times, models, fetchedAt: Date.now() };
 }
 
+/** Urni vhodi za indeks drv (3 dni nazaj + 7 dni naprej), združeni čez modele. Brez ključa, CORS. */
+const FW_VARS = {
+  temp: 'temperature_2m', feel: 'apparent_temperature', rh: 'relative_humidity_2m',
+  wind: 'wind_speed_10m', gust: 'wind_gusts_10m', dir: 'wind_direction_10m',
+  precip: 'precipitation', code: 'weather_code', vis: 'visibility', cape: 'cape',
+  snowfall: 'snowfall', soil: 'soil_moisture_0_to_1cm',
+};
+
+function mergeModels(arrs, how) {
+  const n = Math.max(...arrs.map((a) => a.length));
+  const out = new Array(n).fill(null);
+  for (let i = 0; i < n; i++) {
+    const v = arrs.map((a) => a[i]).filter((x) => x != null && Number.isFinite(x));
+    if (!v.length) continue;
+    const sorted = [...v].sort((a, b) => a - b);
+    if (how === 'max') out[i] = sorted[sorted.length - 1];
+    else if (how === 'min') out[i] = sorted[0];
+    else if (how === 'mean') out[i] = v.reduce((a, b) => a + b, 0) / v.length;
+    else if (how === 'dir') {
+      const x = v.reduce((s, d) => s + Math.cos((d * Math.PI) / 180), 0);
+      const y = v.reduce((s, d) => s + Math.sin((d * Math.PI) / 180), 0);
+      out[i] = (((Math.atan2(y, x) * 180) / Math.PI) + 360) % 360;
+    } else out[i] = sorted[Math.floor(sorted.length / 2)]; // mediana (zgornja)
+  }
+  return out;
+}
+
+export async function fetchFirewoodForecast() {
+  const params = new URLSearchParams({
+    latitude: LAT, longitude: LON,
+    hourly: Object.values(FW_VARS).join(','),
+    models: FORECAST_MODELS.map((m) => m.key).join(','),
+    timezone: 'UTC', past_days: '3', forecast_days: '7',
+  });
+  const res = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
+  if (!res.ok) throw new Error(`Open-Meteo HTTP ${res.status}`);
+  const { hourly } = await res.json();
+  if (!hourly?.time?.length) throw new Error('Ni urnih podatkov');
+  const how = { gust: 'max', precip: 'mean', code: 'max', vis: 'min', cape: 'max', snowfall: 'max', dir: 'dir' };
+  const out = {};
+  for (const [k, v] of Object.entries(FW_VARS)) {
+    const arrs = FORECAST_MODELS.map((m) => hourly[`${v}_${m.key}`]).filter(Boolean);
+    if (!arrs.length && hourly[v]) arrs.push(hourly[v]);
+    out[k] = arrs.length ? mergeModels(arrs, how[k] ?? 'median') : new Array(hourly.time.length).fill(null);
+  }
+  return { times: hourly.time.map((t) => Date.parse(`${t}Z`)), hourly: out, fetchedAt: Date.now() };
+}
+
 /** Morje (valovi, gladina) – točka v Koprskem zalivu; Open-Meteo Marine, brez ključa. */
 export async function fetchAlertMarine(lat, lon) {
   const params = new URLSearchParams({

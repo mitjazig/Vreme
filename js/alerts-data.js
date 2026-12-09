@@ -9,7 +9,7 @@ import { evaluateAlerts, localDateKey } from './alerts-engine.js';
 
 const memo = new Map(); // ključ → { at, promise }
 
-function cached(key, fn, force = false) {
+export function cached(key, fn, force = false) {
   const hit = memo.get(key);
   if (hit && !force && Date.now() - hit.at < CACHE_MIN * 60_000) return hit.promise;
   const promise = fn();
