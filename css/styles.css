@@ -4615,3 +4615,50 @@ html[data-contrast="high"] .meteogram-day.is-wide {
   }
   .sub-nav__link, .loc-preset, .sort-btn { display: inline-flex; align-items: center; }
 }
+
+/* Postaje: dolga imena ne režejo oznak in pike svežine */
+@media (max-width: 767px) {
+  .st-row__name { flex-wrap: wrap; white-space: normal; overflow: visible; row-gap: 0.1rem; }
+  .st-row__fresh { flex-shrink: 0; }
+}
+
+/* Namizje: domača stran izkoristi širino (≥ 1024 px), mobilna postavitev ostane */
+@media (min-width: 1024px) {
+  body:has(.layer--now) .header,
+  body:has(.layer--now) .status,
+  body:has(.layer--now) .main,
+  body:has(.layer--now) #alerts-container,
+  body:has(.layer--now) .alert-banner-wrap {
+    max-width: 1120px;
+  }
+  body:has(.layer--now) .layer--today,
+  body:has(.layer--now) .layer--local,
+  body:has(.layer--now) .layer--trends,
+  body:has(.layer--now) .layer--fun {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem;
+    align-items: start;
+  }
+  body:has(.layer--now) .layer__title,
+  body:has(.layer--now) .sun-strip,
+  body:has(.layer--now) .rain-outlook,
+  body:has(.layer--now) .month-summary,
+  body:has(.layer--now) .day-history,
+  body:has(.layer--now) .chart-card--hero {
+    grid-column: 1 / -1;
+  }
+  body:has(.layer--now) .layer--now {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+  body:has(.layer--now) .layer--now > .station-status { grid-column: 1 / -1; }
+  body:has(.layer--now) .layer--now > .now-panel { grid-column: 1; grid-row: 2 / span 2; }
+  body:has(.layer--now) .layer--now > .glance {
+    grid-column: 2; grid-row: 2; max-width: none; margin: 0; padding: 0;
+  }
+  body:has(.layer--now) .layer--now > .brief-card { grid-column: 2; grid-row: 3; }
+  body:has(.layer--now) .outlook__list { font-size: 1.02rem; }
+}
