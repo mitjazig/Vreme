@@ -4854,3 +4854,31 @@ html[data-contrast="high"] .meteogram-day.is-wide {
   .cmb-chart-wrap { height: 240px; }
   .cmb-hero__val { font-size: 2.2rem; }
 }
+
+/* ——— Agrometeorologija (faza 9A) ——— */
+.agro-tabs { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin:0 0 1rem; }
+.agro-tabs .fw-toggle__btn[aria-selected="true"] { background:rgba(74,222,128,.18); border-color:#4ade80; color:#e2f7e8; }
+.agro-tabs__soon { font-size:.75rem; color:var(--muted, #94a3b8); }
+.agro-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)); gap:1rem; margin-top:1rem; }
+.agro-card { margin-top:0; }
+.agro-body { padding:0 1rem 1rem; }
+.agro-brief { margin:0; line-height:1.55; }
+.agro-brief-card { margin-top:0; }
+.agro-h { margin:.9rem 0 .35rem; font-size:.85rem; color:var(--muted, #94a3b8); font-weight:600; }
+.agro-tbl { width:100%; border-collapse:collapse; font-size:.9rem; }
+.agro-tbl th, .agro-tbl td { padding:.28rem .4rem; text-align:left; border-bottom:1px solid rgba(148,163,184,.12); }
+.agro-tbl th[scope="row"] { font-weight:500; }
+.agro-tbl--wide thead th { font-size:.75rem; color:var(--muted, #94a3b8); font-weight:600; }
+.agro-cap { text-align:left; font-size:.78rem; color:var(--muted, #94a3b8); padding-bottom:.3rem; }
+.agro-note { font-size:.78rem; color:var(--muted, #94a3b8); line-height:1.45; margin:.7rem 0 0; }
+.agro-line { margin:.6rem 0 0; font-size:.9rem; }
+.agro-big { font-size:1.6rem; font-weight:700; margin:0 0 .5rem; }
+.agro-big__lbl { font-size:.8rem; font-weight:400; color:var(--muted, #94a3b8); }
+.agro-neg { color:#fbbf24; } .agro-pos { color:#4ade80; }
+.agro-chart { position:relative; height:260px; margin-top:.6rem; }
+.agro-status { font-size:.78rem; color:var(--muted, #94a3b8); margin:0 0 .8rem; }
+.agro-status--warn { color:#fbbf24; }
+.agro-src { display:inline-block; font-size:.68rem; padding:.05rem .4rem; border-radius:999px; border:1px solid currentColor; margin-right:.2rem; vertical-align:middle; }
+.agro-src--station { color:#4ade80; } .agro-src--model { color:#38bdf8; } .agro-src--reanalysis { color:#a78bfa; } .agro-src--calc { color:#fbbf24; }
+.agro-method p { margin:.4rem 0; }
+#agro-base { background:transparent; color:inherit; border:1px solid rgba(148,163,184,.4); border-radius:6px; font:inherit; }
