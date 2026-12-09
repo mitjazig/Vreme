@@ -4607,3 +4607,11 @@ html[data-contrast="high"] .meteogram-day.is-wide {
 /* Rezerviran prostor proti premikanju postavitve med nalaganjem */
 .brief-content { min-height: 4.5rem; }
 .bora-content, .skill-content { min-height: 5rem; }
+
+/* Mobilno: tipke na podstraneh ≥ 44 px */
+@media (max-width: 767px) {
+  .sub-nav__link, .view-toggle__btn, .filter-select, .loc-preset, .loc-gps-btn, .sort-btn {
+    min-height: 44px;
+  }
+  .sub-nav__link, .loc-preset, .sort-btn { display: inline-flex; align-items: center; }
+}
