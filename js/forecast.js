@@ -777,6 +777,43 @@ export async function fetchMeteogramEnsemble({ days = 7, stepHours = 3 } = {}) {
     models: 'ecmwf_ifs025',
     hourly: 'temperature_2m,precipitation',
     timezone: 'Europe/Ljubljana',
+/**
+ * Pretekle napovedi modelov (Open-Meteo Previous Runs) – urna temperatura, UTC.
+ * `previous_dayN` = napoved iz zagona približno N dni pred veljavnim časom.
+ * Višina: privzeta višina Open-Meteo za točko (547 m), enako kot ostale napovedi portala.
+ * ICON za 7 dni nima podatkov → serija ostane prazna (UI jo označi kot »ni na voljo«).
+ * @param {number} days – koliko dni nazaj (do včeraj)
+ * @returns {Promise<{ start: number, end: number, series: Record<string, Record<number, {times:number[], values:Array<number|null>}>> }>}
+ */
+export async function fetchPreviousRunsHourly(days) {
+  const horizons = [1, 2, 3, 7];
+  const params = new URLSearchParams({
+    latitude: LAT,
+    longitude: LON,
+    hourly: horizons.map((d) => `temperature_2m_previous_day${d}`).join(','),
+    models: FORECAST_MODELS.map((m) => m.key).join(','),
+    timezone: 'UTC',
+    past_days: String(days),
+    forecast_days: '0',
+  });
+  const res = await fetch(`https://previous-runs-api.open-meteo.com/v1/forecast?${params}`);
+  if (!res.ok) throw new Error(`Previous-runs HTTP ${res.status}`);
+  const { hourly } = await res.json();
+  if (!hourly?.time?.length) throw new Error('Ni preteklih napovedi');
+
+  const times = hourly.time.map((t) => Date.parse(`${t}Z`));
+  const series = {};
+  for (const m of FORECAST_MODELS) {
+    series[m.id] = {};
+    for (const d of horizons) {
+      const values = hourly[`temperature_2m_previous_day${d}_${m.key}`] ?? [];
+      const any = values.some((v) => v != null);
+      series[m.id][d * 24] = any ? { times, values } : null;
+    }
+  }
+  return { start: times[0], end: times[times.length - 1] + 3600_000, series };
+}
+
     forecast_days: String(Math.min(35, Math.max(1, days))),
   });
 

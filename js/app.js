@@ -20,6 +20,7 @@ import { buildTodayBullets, buildImportantHighlights } from './weather-summary.j
 import { compareWithYesterday, pressureTrend, chartDaySummary } from './weather-comparisons.js';
 import { buildDayTimeline, rainOutlook } from './weather-events.js';
 import { buildOutlook } from './outlook.js';
+import { initVerification } from './verification-ui.js';
 import { saveWeatherContext } from './weather-context.js';
 import { msToKmh } from './weather-thresholds.js';
 import './site-nav.js';
@@ -1168,6 +1169,7 @@ function renderAll(bundle, fromCache = false) {
     if (mScore != null) renderImportant(latest, summary, readings, { bbqScore, mushroomScore: mScore });
   }).catch(() => {});
   renderSkill(readings);
+  initVerification();
   renderSunStrip();
   renderDayFact(latest);
   renderAnomaly(readings).then(() => {
