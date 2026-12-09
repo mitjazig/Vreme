@@ -21,6 +21,8 @@ import { compareWithYesterday, pressureTrend, chartDaySummary } from './weather-
 import { buildDayTimeline, rainOutlook } from './weather-events.js';
 import { buildOutlook } from './outlook.js';
 import { initVerification } from './verification-ui.js';
+import { loadAlerts } from './alerts-data.js';
+import { renderHomeAlerts } from './alerts-ui.js';
 import { saveWeatherContext } from './weather-context.js';
 import { msToKmh } from './weather-thresholds.js';
 import './site-nav.js';
@@ -450,10 +452,14 @@ function fmtClock(d) {
 }
 
 /** Vreme na kratko: napoved (Open-Meteo) + izmerjeno (postaja); ob napaki brez številk. */
+let lastOutlook = null;
+let lastAlerts = null;
+
 function renderOutlook(hourly, fetchedAt) {
   const el = document.getElementById('outlook-content');
   if (!el) return;
-  const out = buildOutlook({ hourly, summary: briefCtx.summary });
+  lastOutlook = { hourly, fetchedAt };
+  const out = buildOutlook({ hourly, summary: briefCtx.summary, alerts: lastAlerts });
   const obs = briefCtx.latest?.time ? fmtClock(new Date(briefCtx.latest.time)) : null;
   const src = `<p class="source-line"><span class="src-tag src-tag--meas">izmerjeno</span> postaja IKOPER43${obs ? ` ob ${obs}` : ' – ni časa meritve'} · `
     + (out ? `<span class="src-tag src-tag--fc">napoved</span> Open-Meteo, posodobljeno ${fmtClock(fetchedAt)} · <span class="src-tag src-tag--calc">izračun</span> besedilo in okno za aktivnosti` : '<span class="src-tag src-tag--off">napoved ni na voljo</span>')
@@ -1131,6 +1137,18 @@ function renderCharts(readings) {
   if (precipCanvas) renderPrecipChart24h(precipCanvas, h24, formatTime);
 }
 
+/** Lokalna opozorila: ob nalaganju in ob vsaki osvežitvi (viri so predpomnjeni 15 min). */
+async function refreshAlerts() {
+  try {
+    lastAlerts = await loadAlerts();
+    renderHomeAlerts(lastAlerts);
+  } catch (err) {
+    lastAlerts = null;
+    renderHomeAlerts(null, err.message);
+  }
+  if (lastOutlook) renderOutlook(lastOutlook.hourly, lastOutlook.fetchedAt);
+}
+
 function renderAll(bundle, fromCache = false) {
   const { readings, latest, summary, fetchedAt, source } = bundle;
 
@@ -1139,6 +1157,7 @@ function renderAll(bundle, fromCache = false) {
   renderGlance(latest, readings);
   renderMetrics(latest, readings);
   renderBrief(latest, summary, readings);
+  refreshAlerts();
   const bbqScore = calcBbqStation(latest);
   renderImportant(latest, summary, readings, { bbqScore });
   {

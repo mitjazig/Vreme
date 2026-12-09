@@ -8,6 +8,7 @@
  */
 import { classifyDir } from './bora.js';
 import { kmhToMs } from './weather-thresholds.js';
+import { alertSentences, dayAt } from './alerts-engine.js';
 
 const TZ = 'Europe/Ljubljana';
 const dayFmt = new Intl.DateTimeFormat('sv-SE', { timeZone: TZ });
@@ -134,8 +135,8 @@ function trendSentence(hourly, todayKey, todayMax) {
   if (diff >= 3) t = 'V naslednjih dneh pričakujemo postopno otoplitev';
   else if (diff <= -3) t = 'V naslednjih dneh pričakujemo postopno ohladitev';
   const wet = next.filter(([, hs]) => hs.reduce((s, h) => s + (isWet(h) ? h.precip : 0), 0) >= 1)
-    .map(([k]) => wdayFmt.format(new Date(`${k}T12:00:00`)));
-  const rain = wet.length ? `, padavine so možne v ${wet.length > 1 ? `dneh: ${wet.join(', ')}` : `dnevu: ${wet[0]}`}` : ', brez izrazitih padavin';
+    .map(([k]) => dayAt(new Date(`${k}T12:00:00`).getTime(), Date.now()));
+  const rain = wet.length ? `, padavine so možne ${wet.join(' in ')}` : ', brez izrazitih padavin';
   return { text: `${t}${rain}.`, days: next.map(([k, hs], i) => ({ key: k, max: maxes[i] })) };
 }
 
@@ -143,7 +144,7 @@ function trendSentence(hourly, todayKey, todayMax) {
  * @param {{ hourly: Array|null, latest?: object, summary?: object, now?: Date }} p
  * @returns {null | { forecastText: string, items: string[], todayMax: number|null }}
  */
-export function buildOutlook({ hourly, summary, now = new Date() }) {
+export function buildOutlook({ hourly, summary, alerts = null, now = new Date() }) {
   if (!hourly?.length) return null;
   const todayKey = dayKey(now);
   const today = hourly.filter((h) => dayKey(h.time) === todayKey);
@@ -162,9 +163,14 @@ export function buildOutlook({ hourly, summary, now = new Date() }) {
     const rain = rainSentence(today);
     const storm = stormSentence(today);
     const wind = windSentence(today);
+    // Lokalna opozorila (alerts-engine): glavna posebnost; podvojen stavek o vetru/nevihti izpustimo
+    const alertLines = alertSentences(alerts, { max: 2 });
+    const hz = new Set((alerts?.events ?? []).map((e) => e.hazard));
+    if (alertLines.length) items.push(`Posebnost – ${alertLines[0][0].toLowerCase()}${alertLines[0].slice(1)}`);
     items.push(rain.text);
-    if (storm) items.push(storm.text);
-    if (wind) items.push(wind.text);
+    if (storm && !hz.has('thunder')) items.push(storm.text);
+    if (wind && !hz.has('bora') && !hz.has('jugo')) items.push(wind.text);
+    if (alertLines[1]) items.push(`Še: ${alertLines[1][0].toLowerCase()}${alertLines[1].slice(1)}`);
     const win = outdoorWindow(today);
     if (win) items.push(win.text);
   }

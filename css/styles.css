@@ -4695,3 +4695,55 @@ html[data-contrast="high"] .meteogram-day.is-wide {
 .verif-method { font-size: .8rem; line-height: 1.5; color: var(--muted); }
 .verif-method > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 .verif-method ul { margin: .2rem 0 0; padding-left: 1.1rem; display: grid; gap: .35rem; }
+
+/* Lokalna opozorila (lastni izračun – vizualno ločena od uradnih ARSO: obroba, ne polnilo) */
+.alerts-home { display: block; }
+.alerts-home[hidden] { display: none; }
+.alert-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.alert-row { display: flex; align-items: flex-start; gap: .7rem; padding: .6rem .7rem; border-radius: 10px; border: 1px solid var(--lc, rgba(148,163,184,.3)); border-left-width: 4px; background: transparent; }
+.alert-row--l1 { --lc: #7dd3fc; }
+.alert-row--l2 { --lc: #fbbf24; }
+.alert-row--l3 { --lc: #fb7185; }
+.alert-row__icon { font-size: 1.25rem; line-height: 1.4; }
+.alert-row__body { display: grid; gap: .15rem; min-width: 0; }
+.alert-row__title { font-weight: 600; font-size: .92rem; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.alert-row__when { font-size: .82rem; color: var(--muted); line-height: 1.4; }
+.alert-badge { font-style: normal; font-size: .7rem; font-weight: 600; padding: 0 .5rem; border-radius: 999px; border: 1px solid var(--lc, currentColor); color: var(--lc, inherit); white-space: nowrap; }
+.alert-badge--l1 { --lc: #7dd3fc; } .alert-badge--l2 { --lc: #fbbf24; } .alert-badge--l3 { --lc: #fb7185; }
+.alerts-foot { margin: .7rem 0 0; font-size: .75rem; line-height: 1.7; color: var(--muted); }
+.alerts-quiet { margin: 0; padding: .55rem .2rem; font-size: .78rem; line-height: 1.7; color: var(--muted); }
+.alerts-quiet--warn { color: #fbbf24; }
+.alerts-official { padding: .7rem .8rem; border-radius: 10px; border: 1px dashed rgba(148,163,184,.4); font-size: .82rem; line-height: 1.55; margin-bottom: .8rem; }
+.alerts-own-head { font-size: .75rem; color: var(--muted); margin-bottom: .6rem; line-height: 1.9; }
+.alerts-sub { margin: 1.1rem 0 .5rem; font-size: .8rem; color: var(--muted); font-weight: 600; }
+.alert-details { display: grid; gap: .5rem; margin-top: .8rem; }
+.alert-detail > summary { list-style: none; cursor: pointer; min-height: 44px; }
+.alert-detail > summary::-webkit-details-marker { display: none; }
+.alert-detail[open] > summary { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.alert-detail__grid { display: grid; grid-template-columns: max-content 1fr; gap: .35rem .9rem; margin: 0; padding: .7rem .8rem; border: 1px solid var(--lc, rgba(148,163,184,.3)); border-top: none; border-left-width: 4px; border-radius: 0 0 10px 10px; font-size: .8rem; line-height: 1.5; }
+.alert-detail--l1 { --lc: #7dd3fc; } .alert-detail--l2 { --lc: #fbbf24; } .alert-detail--l3 { --lc: #fb7185; }
+.alert-detail__grid dt { color: var(--muted); }
+.alert-detail__grid dd { margin: 0; }
+.muted { color: var(--muted); }
+/* Časovnica 72 h */
+.atl { display: grid; gap: .35rem; margin: .4rem 0 .6rem; }
+.atl__axis { position: relative; height: 1.4rem; margin-left: 8.6rem; font-size: .66rem; color: var(--muted); }
+.atl__tick { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.atl__tick:first-child { transform: none; }
+.atl__tick:last-child { transform: translateX(-100%); }
+.atl__row { display: grid; grid-template-columns: 8.6rem 1fr; align-items: center; gap: 0; }
+.atl__lbl { font-size: .76rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: .4rem; }
+.atl__track { position: relative; height: 18px; border-radius: 4px; background: rgba(148,163,184,.1); }
+.atl__now { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--text); opacity: .6; }
+.atl__seg { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; }
+.atl__seg--l1 { background: #7dd3fc; } .atl__seg--l2 { background: #fbbf24; } .atl__seg--l3 { background: #fb7185; }
+@media (max-width: 767px) {
+  .atl__axis { margin-left: 0; }
+  .atl__row { grid-template-columns: 1fr; gap: .1rem; }
+  .atl__tick:nth-child(even) { display: none; }
+  .alert-detail__grid { grid-template-columns: 1fr; gap: .1rem; }
+  .alert-detail__grid dt { margin-top: .4rem; }
+}
+@media (min-width: 1024px) {
+  body:has(.layer--now) .alerts-home { grid-column: 1 / -1; }
+}

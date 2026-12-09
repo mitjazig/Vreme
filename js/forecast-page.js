@@ -1,6 +1,8 @@
 import { initPwaUpdates } from './pwa-update.js';
 import { initContrast } from './contrast.js';
-import { fetchForecast, fetchHourlyForecast, fetchSeaTemp, wmoIcon, wmoLabel, fetchAirQuality, calcTides, fetchFireDanger, fetchLocationForecast, reverseGeocode, fetchWarnings, fetchWindyWaves, fetchWindForecast, fetchModelComparison, fetchFreezingLevel, fetchSnowForecast, fetchMeteogramEnsemble } from './forecast.js';
+import { getFireDanger, loadAlerts } from './alerts-data.js';
+import { renderDetailAlerts } from './alerts-ui.js';
+import { fetchForecast, fetchHourlyForecast, fetchSeaTemp, wmoIcon, wmoLabel, fetchAirQuality, calcTides, fetchLocationForecast, reverseGeocode, fetchWarnings, fetchWindyWaves, fetchWindForecast, fetchModelComparison, fetchFreezingLevel, fetchSnowForecast, fetchMeteogramEnsemble } from './forecast.js';
 import { moonPhase, STATION_LAT, STATION_LON } from './astro.js';
 import { initNotifications, notifyWarnings } from './notifications.js';
 import { saveWeatherContext } from './weather-context.js';
@@ -1140,8 +1142,10 @@ function renderWarnings(warnings) {
   const el = document.getElementById('warn-list');
   const card = document.getElementById('warn-card');
   if (!el) return;
-  if (!warnings?.length) {
-    el.innerHTML = '<p class="warn-none">✅ Naš izračun ne zaznava izrednih pojavov v naslednjih 16 dneh.</p>';
+  // Dnevi 1–3 pokriva urni motor opozoril (alerts-engine); tukaj ostane daljši pogled
+  warnings = (warnings ?? []).filter((w) => (w.day ?? 99) >= 4);
+  if (!warnings.length) {
+    el.innerHTML = '<p class="warn-none">✅ Naš izračun ne zaznava izrednih pojavov v dneh 4–16.</p>';
     return;
   }
   const LEVEL_COLOR = { yellow: '#fbbf24', orange: '#f97316', red: '#f43f5e' };
@@ -1166,13 +1170,14 @@ function renderWarnings(warnings) {
 
 async function load() {
   setStatus('Nalagam napoved…');
+  loadAlerts().then((r) => renderDetailAlerts(r)).catch((e) => renderDetailAlerts(null, e.message));
   try {
     const [forecast, hourly, sea, aq, fire, warnings, waves, windFc, models, freeze, snow, meteogram] = await Promise.allSettled([
       fetchForecast(),
       fetchHourlyForecast(),
       fetchSeaTemp(),
       fetchAirQuality(),
-      fetchFireDanger(),
+      getFireDanger(),
       fetchWarnings(),
       fetchWindyWaves(),
       fetchWindForecast(),

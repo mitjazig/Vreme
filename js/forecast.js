@@ -814,6 +814,60 @@ export async function fetchPreviousRunsHourly(days) {
   return { start: times[0], end: times[times.length - 1] + 3600_000, series };
 }
 
+/** Urni vhodi za lokalna opozorila (72 h): 3 modeli, UTC. Brez ključa, CORS. */
+const ALERT_VARS = {
+  temp: 'temperature_2m', feel: 'apparent_temperature', dew: 'dew_point_2m', cloud: 'cloud_cover',
+  precip: 'precipitation', showers: 'showers', code: 'weather_code',
+  gust: 'wind_gusts_10m', wind: 'wind_speed_10m', dir: 'wind_direction_10m',
+  wind850: 'wind_speed_850hPa', dir850: 'wind_direction_850hPa',
+  cape: 'cape', cin: 'convective_inhibition', li: 'lifted_index',
+  vis: 'visibility', pressure: 'pressure_msl', soil: 'soil_temperature_0cm',
+};
+
+export async function fetchAlertForecast() {
+  const params = new URLSearchParams({
+    latitude: LAT,
+    longitude: LON,
+    hourly: Object.values(ALERT_VARS).join(','),
+    models: FORECAST_MODELS.map((m) => m.key).join(','),
+    timezone: 'UTC',
+    past_days: '1',
+    forecast_days: '4',
+  });
+  const res = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
+  if (!res.ok) throw new Error(`Open-Meteo HTTP ${res.status}`);
+  const { hourly } = await res.json();
+  if (!hourly?.time?.length) throw new Error('Ni urnih podatkov');
+  const times = hourly.time.map((t) => Date.parse(`${t}Z`));
+  const models = {};
+  for (const m of FORECAST_MODELS) {
+    const s = {};
+    for (const [k, v] of Object.entries(ALERT_VARS)) s[k] = hourly[`${v}_${m.key}`] ?? [];
+    models[m.short] = s;
+  }
+  return { times, models, fetchedAt: Date.now() };
+}
+
+/** Morje (valovi, gladina) – točka v Koprskem zalivu; Open-Meteo Marine, brez ključa. */
+export async function fetchAlertMarine(lat, lon) {
+  const params = new URLSearchParams({
+    latitude: lat,
+    longitude: lon,
+    hourly: 'wave_height,sea_level_height_msl',
+    timezone: 'UTC',
+    forecast_days: '4',
+  });
+  const res = await fetch(`https://marine-api.open-meteo.com/v1/marine?${params}`);
+  if (!res.ok) throw new Error(`Marine HTTP ${res.status}`);
+  const { hourly } = await res.json();
+  if (!hourly?.time?.length) throw new Error('Ni morskih podatkov');
+  return {
+    times: hourly.time.map((t) => Date.parse(`${t}Z`)),
+    wave: hourly.wave_height ?? [],
+    seaLevel: hourly.sea_level_height_msl ?? [],
+  };
+}
+
 /** —— Meteogram-lite (ECMWF ENS) —— */
 function percentile(sorted, p) {
   if (!sorted?.length) return null;
