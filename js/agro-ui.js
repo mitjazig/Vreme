@@ -1,6 +1,7 @@
 /** Agrometeorologija – prikaz (faza 9A: Pregled, Tla in voda). Vrednosti so označene z virom. */
 import { AGRO } from './agro-config.js';
-import { loadAgro } from './agro-data.js';
+import { loadAgro, loadAgroClimate } from './agro-data.js';
+import { monthlyTotals, indexAt, indexSeries, lastCompleteMonth, classify, CLASSES, SPI_REF } from './agro-spi.js';
 import { rainLastHours, sumPeriod, waterBalance, cumulativeBalance, monthlyBalance, dryStreak, forecastRain, periodDays, addDays } from './agro-water.js';
 import { gddSeries, seasonStats, GDD_METHOD } from './agro-gdd.js';
 import { agroBrief } from './agro-brief.js';
@@ -26,6 +27,9 @@ let view = null;
 let charts = {};
 let chartDays = 30;
 let gddBase = AGRO.gddDefaultBase;
+let stats = null;
+let statsPending = false;
+let spiScale = 3;
 
 /* ——— izračun pogleda ——— */
 function compute(d) {
@@ -202,6 +206,88 @@ function soilWaterHtml(v, d) {
       <p>SPI/SPEI, namakalni indeks, indeks pozebe po kulturah in rastlinski moduli še niso vključeni.</p></div></details>`;
 }
 
+
+/* ——— Statistika: SPI / SPEI (9B-1) ——— */
+const CLS_COLOR = { xwet: '#2563eb', vwet: '#3b82f6', mwet: '#60a5fa', normal: '#94a3b8', mdry: '#fbbf24', sdry: '#f97316', xdry: '#ef4444' };
+const SCALES = [1, 3, 6, 12];
+
+function computeStats(clim) {
+  const monthly = monthlyTotals(clim.days);
+  const end = lastCompleteMonth(clim.todayKey);
+  const cur = {};
+  for (const kind of ['spi', 'spei']) cur[kind] = SCALES.map((n) => ({ n, ...indexAt(monthly, end, n, kind) }));
+  return { monthly, end, cur };
+}
+const REASON = { incomplete: 'premalo podatkov v oknu', reference: `premalo let reference (${SPI_REF.minYears})`, fit: 'prileganja ni mogoče izračunati' };
+function idxCell(r) {
+  if (r.value == null) return `<span class="muted">${REASON[r.reason] ?? 'ni podatka'}</span>`;
+  const c = classify(r.value);
+  return `<strong style="color:${CLS_COLOR[c.id]}">${r.value >= 0 ? '+' : '−'}${Math.abs(r.value).toFixed(2).replace('.', ',')}</strong> <span class="muted">${c.label}</span>`;
+}
+function statsHtml(st) {
+  const row = (kind) => st.cur[kind].map((r) => `<tr><th scope="row">${r.n} ${r.n === 1 ? 'mesec' : r.n < 5 ? 'meseci' : 'mesecev'}</th><td>${idxCell(r)}</td></tr>`).join('');
+  const [y, m] = st.end.split('-').map(Number);
+  const legend = CLASSES.map((c) => `<span class="agro-leg"><i style="background:${CLS_COLOR[c.id]}"></i>${c.label}</span>`).join('');
+  const btn = (n) => `<button type="button" class="fw-toggle__btn" data-spi-scale="${n}" aria-pressed="${n === spiScale}">${n} ${n === 1 ? 'mesec' : n < 5 ? 'meseci' : 'mesecev'}</button>`;
+  return `<p class="agro-status">Zadnji popoln mesec: ${MONTHS[m - 1]} ${y}. Referenčno obdobje ${SPI_REF.from}–${SPI_REF.to}.</p>
+    <div class="agro-grid">
+      <section class="card agro-card"><div class="card__head"><span class="card__icon" aria-hidden="true">🌧️</span><div><h3 class="card__title">SPI – standardizirani indeks padavin</h3><p class="card__desc">${src('reanalysis')} ${src('calc')}</p></div></div><div class="agro-body"><table class="agro-tbl"><tbody>${row('spi')}</tbody></table></div></section>
+      <section class="card agro-card"><div class="card__head"><span class="card__icon" aria-hidden="true">💧</span><div><h3 class="card__title">SPEI – indeks padavin in evapotranspiracije</h3><p class="card__desc">${src('reanalysis')} ${src('calc')}</p></div></div><div class="agro-body"><table class="agro-tbl"><tbody>${row('spei')}</tbody></table></div></section>
+    </div>
+    <section class="card agro-card"><div class="card__head"><span class="card__icon" aria-hidden="true">📉</span><div><h3 class="card__title">Zadnjih 24 mesecev</h3><p class="card__desc">${src('reanalysis')} · mesečni koraki</p></div></div>
+      <div class="agro-body"><div class="fw-toggle" role="group" aria-label="Okno">${SCALES.map(btn).join('')}</div>
+      <div class="agro-chart"><canvas id="agro-spi-chart" role="img" aria-label="SPI in SPEI zadnjih 24 mesecev"></canvas></div>
+      <div class="agro-legend">${legend}</div></div></section>
+    <details class="fw-details" open><summary>Kako brati</summary><div class="fw-note agro-method">
+      <p><strong>To ni uradna razglasitev suše.</strong> Indeksa sta izračunana iz <strong>reanalize ERA5</strong> za mrežno točko (547 m), ne iz meritev postaje, in kažeta odstopanje od obdobja ${SPI_REF.from}–${SPI_REF.to}. Reanaliza na Krasu podcenjuje padavine, zato je indeks relativen glede na ERA5, ne na lokalno klimo parcele.</p>
+      <p><strong>SPI</strong> (McKee idr. 1993): kumulativne padavine v oknu, prilagojena gama porazdelitev za vsak koledarski mesec. <strong>SPEI</strong> (Vicente-Serrano idr. 2010): enako nad razliko P − ET₀ z log-logistično porazdelitvijo; upošteva tudi izhlapevanje. Razredi: ≥ 2 skrajno vlažno, 1,5–1,99 zelo vlažno, 1–1,49 zmerno vlažno, od −0,99 do 0,99 približno običajno, od −1 do −1,49 zmerno suho, od −1,5 do −1,99 zelo suho, ≤ −2 skrajno suho.</p>
+      <p>Računa se samo za popolne mesece (do konca prejšnjega meseca) in samo ob najmanj ${SPI_REF.minYears} letih reference. Uradne informacije o suši: <a class="inline-link" href="https://meteo.arso.gov.si/met/sl/agromet/" target="_blank" rel="noopener">ARSO</a>.</p></div></details>`;
+}
+function spiChart() {
+  const el = document.getElementById('agro-spi-chart');
+  if (!el || !window.Chart || !stats) return;
+  const spi = indexSeries(stats.monthly, stats.end, spiScale, 'spi', 24);
+  const spei = indexSeries(stats.monthly, stats.end, spiScale, 'spei', 24);
+  const lab = (k) => `${Number(k.slice(5))}/${k.slice(2, 4)}`;
+  charts.spi?.destroy();
+  charts.spi = new window.Chart(el, {
+    data: {
+      labels: spi.map((x) => lab(x.key)),
+      datasets: [
+        { type: 'bar', label: `SPI-${spiScale}`, data: spi.map((x) => x.value), backgroundColor: spi.map((x) => (x.value == null ? 'transparent' : CLS_COLOR[classify(x.value).id])), order: 2 },
+        { type: 'line', label: `SPEI-${spiScale}`, data: spei.map((x) => x.value), borderColor: '#f8fafc', borderWidth: 1.8, pointRadius: 2, tension: 0.2, order: 1 },
+      ],
+    },
+    options: baseChartOptions({
+      scales: {
+        x: { ticks: { color: CHART.text, font: { size: 10 }, maxTicksLimit: 12 }, grid: { color: CHART.grid } },
+        y: { title: { display: true, text: 'standardizirana vrednost', color: CHART.text }, ticks: { color: CHART.text }, grid: { color: CHART.grid }, suggestedMin: -2.5, suggestedMax: 2.5 },
+      },
+      plugins: { legend: { labels: { color: CHART.text, boxWidth: 10, font: { size: 11 } } } },
+    }),
+  });
+}
+async function loadStats(force = false) {
+  const panel = document.querySelector('[data-agro-panel="statistika"]');
+  if (!panel) return;
+  if (stats && !force) { spiChart(); return; }
+  if (statsPending) return;
+  statsPending = true;
+  try {
+    const clim = await loadAgroClimate({ force });
+    stats = computeStats(clim);
+    panel.innerHTML = statsHtml(stats);
+    panel.querySelectorAll('[data-spi-scale]').forEach((b) => b.addEventListener('click', () => {
+      spiScale = Number(b.dataset.spiScale);
+      panel.querySelectorAll('[data-spi-scale]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      spiChart();
+    }));
+    spiChart();
+  } catch (err) {
+    panel.innerHTML = `<p class="verif-msg">Dolge zgodovinske vrste (od 1991) ni mogoče naložiti (${esc(err.message)}). SPI/SPEI zato nista prikazana; to ne pomeni, da suše ni.</p>`;
+  } finally { statsPending = false; }
+}
+
 function statusHtml(d) {
   const errs = Object.entries(d.errors ?? {});
   const stale = Date.now() - d.fetchedAt > AGRO.staleAfterMin * 60_000;
@@ -217,13 +303,16 @@ function render() {
   const root = document.getElementById('agro-root');
   if (!root || !data) return;
   view = compute(data);
+  stats = null; charts.spi?.destroy();
   root.innerHTML = `${statusHtml(data)}
     <div data-agro-panel="pregled">${overviewHtml(view, data)}</div>
-    <div data-agro-panel="tla" hidden>${soilWaterHtml(view, data)}</div>`;
+    <div data-agro-panel="tla" hidden>${soilWaterHtml(view, data)}</div>
+    <div data-agro-panel="statistika" hidden><p class="forecast-loading">Nalagam podatke od 1990…</p></div>`;
   const show = (name) => {
     root.querySelectorAll('[data-agro-panel]').forEach((p) => { p.hidden = p.dataset.agroPanel !== name; });
     document.querySelectorAll('[data-agro-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.agroTab === name)));
     if (name === 'tla') { waterChart(); soilChart(); }
+    if (name === 'statistika') loadStats();
   };
   document.querySelectorAll('[data-agro-tab]').forEach((b) => { b.onclick = () => show(b.dataset.agroTab); });
   root.querySelector('#agro-base')?.addEventListener('change', (e) => { gddBase = Number(e.target.value); const keep = document.querySelector('[data-agro-tab][aria-selected="true"]')?.dataset.agroTab ?? 'pregled'; render(); show(keep); });

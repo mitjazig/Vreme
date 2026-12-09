@@ -96,3 +96,25 @@ export async function loadAgro({ force = false } = {}) {
   }, todayKey);
   return { now, todayKey, yesterday, jan1, days, forecast, readings, errors, fetchedAt: forecast?.fetchedAt ?? now, alerts: al.status === 'fulfilled' ? al.value : null };
 }
+
+/**
+ * Dolga dnevna vrsta ERA5 (od 1990, da so tudi 12-mesečna okna z referenčnim koncem 1991 popolna) za SPI/SPEI: samo padavine in ET₀, en klic; naloži se šele ob odprtju zavihka Statistika.
+ * Postaja se NE meša v niz (ima podatke šele od 2020 in meri več padavin kot ERA5).
+ */
+export async function loadAgroClimate({ force = false } = {}) {
+  const todayKey = localDateKey(Date.now());
+  const endKey = addDays(todayKey, -1);
+  return cached('agro-climate', async () => {
+    const params = new URLSearchParams({
+      latitude: STATION.lat, longitude: STATION.lon, timezone: TZ, start_date: '1990-01-01', end_date: endKey,
+      daily: 'precipitation_sum,et0_fao_evapotranspiration',
+    });
+    const res = await fetch(`https://archive-api.open-meteo.com/v1/archive?${params}`);
+    if (res.status === 429) throw new Error('Open-Meteo: začasna omejitev zahtevkov, poskusite čez minuto');
+    if (!res.ok) throw new Error(`Historical API HTTP ${res.status}`);
+    const j = await res.json();
+    if (!j.daily?.time?.length) throw new Error('Ni zgodovinskih podatkov');
+    const days = j.daily.time.map((key, i) => ({ key, p: num(j.daily.precipitation_sum[i]), et0: num(j.daily.et0_fao_evapotranspiration[i]) }));
+    return { days, todayKey, endKey, fetchedAt: Date.now() };
+  }, force);
+}
