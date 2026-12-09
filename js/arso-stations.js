@@ -48,6 +48,13 @@ export function arsoIcon(name) {
   return '🌡️';
 }
 
+/** ARSO »DD.MM.YYYY HH:MM UTC« → Date (null, če ni berljivo). */
+function arsoTime(el) {
+  const m = txt(el, 'valid_UTC')?.match(/^(\d{2})\.(\d{2})\.(\d{4}) (\d{2}):(\d{2})/);
+  if (!m) return null;
+  return new Date(Date.UTC(+m[3], +m[2] - 1, +m[1], +m[4], +m[5]));
+}
+
 function txt(el, tag) {
   const v = el.querySelector(tag)?.textContent?.trim();
   return v || null;
@@ -80,7 +87,7 @@ function parseSyn(doc) {
       pressure: num(txt(m, 'msl')),
       rain:     num(txt(m, 'rr24h_val')),
       solar:    null,
-      updated:  txt(m, 'valid'),
+      updated:  arsoTime(m),
       type:     'syn',
     });
   }
@@ -111,7 +118,7 @@ function parseAms(doc) {
       pressure: num(txt(m, 'msl')),
       rain:     num(txt(m, 'rr_val')),
       solar:    num(txt(m, 'gSunRad')),
-      updated:  txt(m, 'valid'),
+      updated:  arsoTime(m),
       type:     'ams',
     });
   }

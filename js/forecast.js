@@ -7,8 +7,8 @@ import { computeFwiSeries } from './fwi.js';
 
 const LAT = 45.469639; // IKOPER43 (WU)
 const LON = 13.971358; // IKOPER43 (WU)
-/** IKOPER43 Rakitovec / Koper (WU elev ~547 m; uporabnik: ~500 m) */
-const STATION_ELEV_M = 500;
+/** IKOPER43 Rakitovec – višina 547 m (enako kot višina točke v Open-Meteo) */
+const STATION_ELEV_M = 547;
 
 const WMO_ICONS = {
   0: '☀️', 1: '🌤️', 2: '⛅', 3: '☁️',
@@ -556,52 +556,105 @@ export async function fetchModelComparison() {
   };
 }
 
-/** Snežna meja (freezing level) – urna višina 0 °C */
+/** Nivoji, iz katerih izračunamo višino izoterme 0 °C (poleg temperature pri tleh). */
+const FL_LEVELS = [925, 850, 800, 700];
+/** Ocena meje sneženja = izoterma 0 °C minus ta odmik (pravilo palca 200–400 m). */
+export const SNOW_LINE_OFFSET_M = 300;
+
+const median = (arr) => {
+  const v = arr.filter((x) => x != null).sort((a, b) => a - b);
+  if (!v.length) return null;
+  const m = Math.floor(v.length / 2);
+  return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+};
+
+/**
+ * Višina izoterme 0 °C iz profila: temperatura pri tleh + tlačni nivoji.
+ * Prvi prehod čez 0 °C od tal navzgor, linearna interpolacija. Isti postopek za vse modele
+ * (modelni `freezinglevel_height` se med modeli razlikuje do ~800 m, ECMWF ga sploh ne vrača).
+ */
+function isothermHeight(hourly, model, i, groundElev) {
+  const pts = [];
+  const t2 = hourly[`temperature_2m_${model}`]?.[i];
+  if (t2 != null) pts.push([groundElev, t2]);
+  for (const p of FL_LEVELS) {
+    const z = hourly[`geopotential_height_${p}hPa_${model}`]?.[i];
+    const t = hourly[`temperature_${p}hPa_${model}`]?.[i];
+    if (z != null && t != null && z > groundElev) pts.push([z, t]);
+  }
+  if (pts.length < 2) return null;
+  pts.sort((a, b) => a[0] - b[0]);
+  if (pts[0][1] <= 0) return pts[0][0];
+  for (let k = 0; k < pts.length - 1; k++) {
+    const [z1, t1] = pts[k];
+    const [z2, t2b] = pts[k + 1];
+    if (t1 > 0 && t2b <= 0) return z1 + (t1 / (t1 - t2b)) * (z2 - z1);
+  }
+  return null; // nad najvišjim nivojem (700 hPa) ni prehoda
+}
+
+/**
+ * Snežna meja: izoterma 0 °C kot mediana treh modelov (ECMWF, ICON, GFS) + razpon modelov
+ * + ocena meje sneženja. Vir: Open-Meteo, profil temperature po tlačnih nivojih.
+ */
 export async function fetchFreezingLevel() {
+  const vars = ['temperature_2m', ...FL_LEVELS.flatMap((p) => [`temperature_${p}hPa`, `geopotential_height_${p}hPa`])];
   const params = new URLSearchParams({
     latitude: LAT,
     longitude: LON,
-    hourly: 'freezinglevel_height,temperature_2m',
+    hourly: vars.join(','),
+    models: FORECAST_MODELS.map((m) => m.key).join(','),
     timezone: 'Europe/Ljubljana',
-    forecast_days: '5',
+    forecast_days: '7',
   });
   const res = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
   if (!res.ok) throw new Error(`Open-Meteo HTTP ${res.status}`);
-  const { hourly } = await res.json();
+  const json = await res.json();
+  const { hourly } = json;
   if (!hourly?.time?.length) throw new Error('Ni podatkov snežne meje');
+  const groundElev = json.elevation ?? STATION_ELEV_M;
 
   const now = Date.now();
-  const points = hourly.time.map((t, i) => ({
-    time: new Date(t),
-    height: hourly.freezinglevel_height?.[i] ?? null,
-    temp: hourly.temperature_2m?.[i] ?? null,
-  }));
+  const points = hourly.time.map((t, i) => {
+    const perModel = {};
+    for (const m of FORECAST_MODELS) perModel[m.short] = isothermHeight(hourly, m.key, i, groundElev);
+    const vals = Object.values(perModel).filter((v) => v != null);
+    const height = median(vals);
+    return {
+      key: t,
+      time: new Date(t),
+      height,
+      min: vals.length ? Math.min(...vals) : null,
+      max: vals.length ? Math.max(...vals) : null,
+      perModel,
+      snowLine: height != null ? Math.max(0, height - SNOW_LINE_OFFSET_M) : null,
+      models: vals.length,
+    };
+  });
 
   const current = points.find((p) => p.time.getTime() >= now) ?? points[0];
-  // Poldne naslednjih dni
   const daily = [];
   const byDay = new Map();
   for (const p of points) {
-    const key = p.time.toLocaleDateString('sv-SE', { timeZone: 'Europe/Ljubljana' });
-    const hour = Number(
-      p.time.toLocaleTimeString('en-GB', { timeZone: 'Europe/Ljubljana', hour: '2-digit', hour12: false }).slice(0, 2),
-    );
+    const key = p.key.slice(0, 10);
+    const hour = Number(p.key.slice(11, 13));
     let day = byDay.get(key);
     if (!day) {
-      day = { date: new Date(`${key}T12:00:00`), height: null, noonDist: Infinity };
+      day = { key, date: new Date(`${key}T12:00:00`), height: null, noonDist: Infinity };
       byDay.set(key, day);
     }
     const dist = Math.abs(hour - 12);
     if (p.height != null && dist < day.noonDist) {
       day.noonDist = dist;
       day.height = p.height;
+      day.min = p.min;
+      day.max = p.max;
+      day.snowLine = p.snowLine;
     }
   }
-  for (const d of [...byDay.values()].sort((a, b) => a.date - b.date).slice(0, 5)) {
-    daily.push(d);
-  }
+  for (const d of [...byDay.values()].sort((a, b) => a.date - b.date).slice(0, 7)) daily.push(d);
 
-  return { current, daily, stationElev: STATION_ELEV_M };
+  return { current, daily, byHour: new Map(points.map((p) => [p.key, p.height])), stationElev: groundElev };
 }
 
 /**
@@ -624,36 +677,20 @@ export async function fetchSnowForecast() {
       'temperature_2m',
       'precipitation',
       'weather_code',
-      'freezinglevel_height',
     ].join(','),
     timezone: 'Europe/Ljubljana',
     forecast_days: '7',
   });
-  const res = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
+  const [res, fl] = await Promise.all([
+    fetch(`https://api.open-meteo.com/v1/forecast?${params}`),
+    fetchFreezingLevel().catch(() => null),
+  ]);
   if (!res.ok) throw new Error(`Open-Meteo HTTP ${res.status}`);
   const { daily, hourly } = await res.json();
   if (!daily?.time?.length) throw new Error('Ni snežne napovedi');
 
-  // Poldnevna snežna meja po dnevih
-  const freezeByDay = new Map();
-  if (hourly?.time?.length) {
-    for (let i = 0; i < hourly.time.length; i++) {
-      const key = hourly.time[i].slice(0, 10);
-      const hour = Number(hourly.time[i].slice(11, 13));
-      const height = hourly.freezinglevel_height?.[i] ?? null;
-      if (height == null) continue;
-      let d = freezeByDay.get(key);
-      if (!d) {
-        d = { height: null, noonDist: Infinity };
-        freezeByDay.set(key, d);
-      }
-      const dist = Math.abs(hour - 12);
-      if (dist < d.noonDist) {
-        d.noonDist = dist;
-        d.height = height;
-      }
-    }
-  }
+  // Poldnevna izoterma 0 °C (mediana modelov) po dnevih
+  const freezeByDay = new Map((fl?.daily ?? []).map((d) => [d.key, { height: d.height }]));
 
   const days = daily.time.map((t, i) => {
     const snow = daily.snowfall_sum?.[i] ?? 0;
@@ -693,7 +730,7 @@ export async function fetchSnowForecast() {
         precip: hourly.precipitation?.[i] ?? 0,
         temp: hourly.temperature_2m?.[i] ?? null,
         code: hourly.weather_code?.[i] ?? null,
-        freeze: hourly.freezinglevel_height?.[i] ?? null,
+        freeze: fl?.byHour.get(hourly.time[i]) ?? null,
       });
     }
   }
@@ -738,6 +775,145 @@ export async function fetchYesterdayModels(dateKey) {
     };
   }
   return { dateKey, models: out };
+}
+
+/**
+ * Pretekle napovedi modelov (Open-Meteo Previous Runs) – urna temperatura, UTC.
+ * `previous_dayN` = napoved iz zagona približno N dni pred veljavnim časom.
+ * Višina: privzeta višina Open-Meteo za točko (547 m), enako kot ostale napovedi portala.
+ * ICON za 7 dni nima podatkov → serija ostane prazna (UI jo označi kot »ni na voljo«).
+ * @param {number} days – koliko dni nazaj (do včeraj)
+ * @returns {Promise<{ start: number, end: number, series: Record<string, Record<number, {times:number[], values:Array<number|null>}>> }>}
+ */
+export async function fetchPreviousRunsHourly(days) {
+  const horizons = [1, 2, 3, 7];
+  const params = new URLSearchParams({
+    latitude: LAT,
+    longitude: LON,
+    hourly: horizons.map((d) => `temperature_2m_previous_day${d}`).join(','),
+    models: FORECAST_MODELS.map((m) => m.key).join(','),
+    timezone: 'UTC',
+    past_days: String(days),
+    forecast_days: '0',
+  });
+  const res = await fetch(`https://previous-runs-api.open-meteo.com/v1/forecast?${params}`);
+  if (!res.ok) throw new Error(`Previous-runs HTTP ${res.status}`);
+  const { hourly } = await res.json();
+  if (!hourly?.time?.length) throw new Error('Ni preteklih napovedi');
+
+  const times = hourly.time.map((t) => Date.parse(`${t}Z`));
+  const series = {};
+  for (const m of FORECAST_MODELS) {
+    series[m.id] = {};
+    for (const d of horizons) {
+      const values = hourly[`temperature_2m_previous_day${d}_${m.key}`] ?? [];
+      const any = values.some((v) => v != null);
+      series[m.id][d * 24] = any ? { times, values } : null;
+    }
+  }
+  return { start: times[0], end: times[times.length - 1] + 3600_000, series };
+}
+
+/** Urni vhodi za lokalna opozorila (72 h): 3 modeli, UTC. Brez ključa, CORS. */
+const ALERT_VARS = {
+  temp: 'temperature_2m', feel: 'apparent_temperature', dew: 'dew_point_2m', cloud: 'cloud_cover',
+  precip: 'precipitation', showers: 'showers', code: 'weather_code',
+  gust: 'wind_gusts_10m', wind: 'wind_speed_10m', dir: 'wind_direction_10m',
+  wind850: 'wind_speed_850hPa', dir850: 'wind_direction_850hPa',
+  cape: 'cape', cin: 'convective_inhibition', li: 'lifted_index',
+  vis: 'visibility', pressure: 'pressure_msl', soil: 'soil_temperature_0cm',
+};
+
+export async function fetchAlertForecast() {
+  const params = new URLSearchParams({
+    latitude: LAT,
+    longitude: LON,
+    hourly: Object.values(ALERT_VARS).join(','),
+    models: FORECAST_MODELS.map((m) => m.key).join(','),
+    timezone: 'UTC',
+    past_days: '1',
+    forecast_days: '4',
+  });
+  const res = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
+  if (!res.ok) throw new Error(`Open-Meteo HTTP ${res.status}`);
+  const { hourly } = await res.json();
+  if (!hourly?.time?.length) throw new Error('Ni urnih podatkov');
+  const times = hourly.time.map((t) => Date.parse(`${t}Z`));
+  const models = {};
+  for (const m of FORECAST_MODELS) {
+    const s = {};
+    for (const [k, v] of Object.entries(ALERT_VARS)) s[k] = hourly[`${v}_${m.key}`] ?? [];
+    models[m.short] = s;
+  }
+  return { times, models, fetchedAt: Date.now() };
+}
+
+/** Urni vhodi za indeks drv (3 dni nazaj + 7 dni naprej), združeni čez modele. Brez ključa, CORS. */
+const FW_VARS = {
+  temp: 'temperature_2m', feel: 'apparent_temperature', rh: 'relative_humidity_2m',
+  wind: 'wind_speed_10m', gust: 'wind_gusts_10m', dir: 'wind_direction_10m',
+  precip: 'precipitation', code: 'weather_code', vis: 'visibility', cape: 'cape',
+  snowfall: 'snowfall', soil: 'soil_moisture_0_to_1cm',
+};
+
+function mergeModels(arrs, how) {
+  const n = Math.max(...arrs.map((a) => a.length));
+  const out = new Array(n).fill(null);
+  for (let i = 0; i < n; i++) {
+    const v = arrs.map((a) => a[i]).filter((x) => x != null && Number.isFinite(x));
+    if (!v.length) continue;
+    const sorted = [...v].sort((a, b) => a - b);
+    if (how === 'max') out[i] = sorted[sorted.length - 1];
+    else if (how === 'min') out[i] = sorted[0];
+    else if (how === 'mean') out[i] = v.reduce((a, b) => a + b, 0) / v.length;
+    else if (how === 'dir') {
+      const x = v.reduce((s, d) => s + Math.cos((d * Math.PI) / 180), 0);
+      const y = v.reduce((s, d) => s + Math.sin((d * Math.PI) / 180), 0);
+      out[i] = (((Math.atan2(y, x) * 180) / Math.PI) + 360) % 360;
+    } else out[i] = sorted[Math.floor(sorted.length / 2)]; // mediana (zgornja)
+  }
+  return out;
+}
+
+export async function fetchFirewoodForecast() {
+  const params = new URLSearchParams({
+    latitude: LAT, longitude: LON,
+    hourly: Object.values(FW_VARS).join(','),
+    models: FORECAST_MODELS.map((m) => m.key).join(','),
+    timezone: 'UTC', past_days: '3', forecast_days: '7',
+  });
+  const res = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
+  if (!res.ok) throw new Error(`Open-Meteo HTTP ${res.status}`);
+  const { hourly } = await res.json();
+  if (!hourly?.time?.length) throw new Error('Ni urnih podatkov');
+  const how = { gust: 'max', precip: 'mean', code: 'max', vis: 'min', cape: 'max', snowfall: 'max', dir: 'dir' };
+  const out = {};
+  for (const [k, v] of Object.entries(FW_VARS)) {
+    const arrs = FORECAST_MODELS.map((m) => hourly[`${v}_${m.key}`]).filter(Boolean);
+    if (!arrs.length && hourly[v]) arrs.push(hourly[v]);
+    out[k] = arrs.length ? mergeModels(arrs, how[k] ?? 'median') : new Array(hourly.time.length).fill(null);
+  }
+  return { times: hourly.time.map((t) => Date.parse(`${t}Z`)), hourly: out, fetchedAt: Date.now() };
+}
+
+/** Morje (valovi, gladina) – točka v Koprskem zalivu; Open-Meteo Marine, brez ključa. */
+export async function fetchAlertMarine(lat, lon) {
+  const params = new URLSearchParams({
+    latitude: lat,
+    longitude: lon,
+    hourly: 'wave_height,sea_level_height_msl',
+    timezone: 'UTC',
+    forecast_days: '4',
+  });
+  const res = await fetch(`https://marine-api.open-meteo.com/v1/marine?${params}`);
+  if (!res.ok) throw new Error(`Marine HTTP ${res.status}`);
+  const { hourly } = await res.json();
+  if (!hourly?.time?.length) throw new Error('Ni morskih podatkov');
+  return {
+    times: hourly.time.map((t) => Date.parse(`${t}Z`)),
+    wave: hourly.wave_height ?? [],
+    seaLevel: hourly.sea_level_height_msl ?? [],
+  };
 }
 
 /** —— Meteogram-lite (ECMWF ENS) —— */

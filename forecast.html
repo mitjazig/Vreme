@@ -66,14 +66,16 @@
         <!-- Opozorila -->
       <section class="card warn-card" id="warn-card" aria-label="Vremenski alarmi">
         <div class="card__head">
-          <span class="card__icon" style="background:rgba(251,191,36,0.15);color:#fbbf24" aria-hidden="true">
+          <span class="card__icon" style="--tone:#fbbf24" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           </span>
           <div>
-            <h2 class="card__title">Vremenski alarmi</h2>
-            <p class="card__desc">Iz napovedi · naslednjih 16 dni</p>
+            <h2 class="card__title">Lokalna vremenska opozorila</h2>
+            <p class="card__desc">Lastni izračun IKOPER43 · 72 h · <strong>ni uradno opozorilo ARSO</strong></p>
           </div>
         </div>
+        <div id="alerts-detail" class="alerts-detail"><p class="forecast-loading">Nalagam opozorila…</p></div>
+        <h3 class="alerts-sub">Daljši pogled (4–16 dni)</h3>
         <div id="warn-list" class="warn-list">
           <p class="forecast-loading">Nalagam…</p>
         </div>
@@ -100,7 +102,7 @@
         <!-- Graf temperature -->
       <section id="sec-temp" class="card chart-card" aria-label="Napoved temperature">
         <div class="card__head">
-          <span class="card__icon" style="background:rgba(251,146,60,0.15);color:#fb923c" aria-hidden="true">
+          <span class="card__icon" style="--tone:#fb923c" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
           </span>
           <div>
@@ -115,7 +117,7 @@
         <!-- Sončni vzhod/zahod -->
       <section id="sec-sonce" class="card" aria-label="Sončni vzhod in zahod">
         <div class="card__head">
-          <span class="card__icon" style="background:rgba(250,204,21,0.15);color:#facc15" aria-hidden="true">
+          <span class="card__icon" style="--tone:#facc15" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           </span>
           <div>
@@ -130,7 +132,7 @@
         <!-- Napoved vetra -->
       <section id="sec-veter" class="card chart-card" aria-label="Napoved vetra">
         <div class="card__head">
-          <span class="card__icon" style="background:rgba(56,189,248,0.15);color:#38bdf8" aria-hidden="true">
+          <span class="card__icon" style="--tone:#38bdf8" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
           </span>
           <div>
@@ -164,7 +166,7 @@
       <!-- Meteogram-lite (ECMWF ENS) -->
       <section id="sec-meteogram" class="card meteogram-card" aria-label="Meteogram ansambla">
         <div class="card__head">
-          <span class="card__icon" style="background:rgba(56,189,248,0.15);color:#38bdf8" aria-hidden="true">📊</span>
+          <span class="card__icon" style="--tone:#38bdf8" aria-hidden="true">📊</span>
           <div>
             <h2 class="card__title">Meteogram</h2>
             <p class="card__desc" id="meteogram-sub">ECMWF ENS · Koper · pas 10–90 %</p>
@@ -182,7 +184,7 @@
         <!-- Primerjava modelov -->
       <section id="sec-modeli" class="card" aria-label="Primerjava modelov">
         <div class="card__head">
-          <span class="card__icon" style="background:rgba(99,102,241,0.15);color:#818cf8" aria-hidden="true">
+          <span class="card__icon" style="--tone:#818cf8" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16l4-8 4 4 4-6"/></svg>
           </span>
           <div>
@@ -197,7 +199,7 @@
         <!-- Snežna meja -->
       <section id="sec-snezna-meja" class="card" aria-label="Snežna meja">
         <div class="card__head">
-          <span class="card__icon" style="background:rgba(186,230,253,0.15);color:#7dd3fc" aria-hidden="true">❄️</span>
+          <span class="card__icon" style="--tone:#7dd3fc" aria-hidden="true">❄️</span>
           <div>
             <h2 class="card__title">Snežna meja</h2>
             <p class="card__desc">Višina 0 °C · Rakitovec</p>
@@ -210,7 +212,7 @@
         <!-- Snežna napoved -->
       <section id="sec-sneg" class="card snow-card" aria-label="Snežna napoved">
         <div class="card__head">
-          <span class="card__icon" style="background:rgba(224,242,254,0.2);color:#bae6fd" aria-hidden="true">🌨️</span>
+          <span class="card__icon" style="--tone:#bae6fd" aria-hidden="true">🌨️</span>
           <div>
             <h2 class="card__title">Snežna napoved</h2>
             <p class="card__desc" id="snow-sub">Rakitovec · 500 m · 7 dni</p>
@@ -223,7 +225,7 @@
         <!-- Karta sneženja / snežne odeje -->
       <section id="sec-sneg-mapa" class="card radar-card" aria-label="Karta sneženja">
         <div class="card__head">
-          <span class="card__icon" style="background:rgba(186,230,253,0.15);color:#7dd3fc" aria-hidden="true">🗺️</span>
+          <span class="card__icon" style="--tone:#7dd3fc" aria-hidden="true">🗺️</span>
           <div>
             <h2 class="card__title">Karta sneženja</h2>
             <p class="card__desc">Windy · snežna odeja · Rakitovec</p>
@@ -253,7 +255,7 @@
         <!-- Temperatura morja -->
       <section id="sec-morje" class="card sea-card" aria-label="Temperatura morja">
         <div class="card__head">
-          <span class="card__icon" style="background:rgba(56,189,248,0.15);color:#38bdf8" aria-hidden="true">
+          <span class="card__icon" style="--tone:#38bdf8" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c1.5-2 3-2 4.5 0s3 2 4.5 0 3-2 4.5 0 3 2 4.5 0"/><path d="M2 17c1.5-2 3-2 4.5 0s3 2 4.5 0 3-2 4.5 0 3 2 4.5 0"/><path d="M2 7c1.5-2 3-2 4.5 0s3 2 4.5 0 3-2 4.5 0 3 2 4.5 0"/></svg>
           </span>
           <div>
@@ -268,7 +270,7 @@
         <!-- Plima in oseka -->
       <section id="sec-plima" class="card tide-card" aria-label="Plima in oseka">
         <div class="card__head">
-          <span class="card__icon" style="background:rgba(56,189,248,0.12);color:#38bdf8" aria-hidden="true">
+          <span class="card__icon" style="--tone:#38bdf8" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6c1.5-2 3-2 4.5 0s3 2 4.5 0 3-2 4.5 0 3 2 4.5 0"/><path d="M2 12c1.5-2 3-2 4.5 0s3 2 4.5 0 3-2 4.5 0 3 2 4.5 0"/><path d="M2 18c1.5-2 3-2 4.5 0s3 2 4.5 0 3-2 4.5 0 3 2 4.5 0"/></svg>
           </span>
           <div>
@@ -283,7 +285,7 @@
         <!-- Valovi (Windy gfsWave) -->
       <section id="sec-valovi" class="card waves-card" aria-label="Napoved valov">
         <div class="card__head">
-          <span class="card__icon" style="background:rgba(56,189,248,0.12);color:#38bdf8" aria-hidden="true">
+          <span class="card__icon" style="--tone:#38bdf8" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6c1.5-2 3-2 4.5 0s3 2 4.5 0 3-2 4.5 0 3 2 4.5 0"/><path d="M2 12c1.5-2 3-2 4.5 0s3 2 4.5 0 3-2 4.5 0 3 2 4.5 0"/><path d="M2 18c1.5-2 3-2 4.5 0s3 2 4.5 0 3-2 4.5 0 3 2 4.5 0"/></svg>
           </span>
           <div>
@@ -323,7 +325,7 @@
         <!-- Toča verjetnost -->
       <section id="sec-toca" class="card hail-card" aria-label="Toča verjetnost">
         <div class="card__head">
-          <span class="card__icon" style="background:rgba(251,191,36,0.15);color:#fbbf24" aria-hidden="true">🧊</span>
+          <span class="card__icon" style="--tone:#fbbf24" aria-hidden="true">🧊</span>
           <div>
             <h2 class="card__title">Verjetnost toče</h2>
             <p class="card__desc">CAPE · nestabilnost ozračja · 5 dni</p>
@@ -358,7 +360,7 @@
         <!-- Satelitska slika (EUMETSAT Meteosat) -->
       <section id="sec-satelit" class="card satellite-card" aria-label="Satelitska slika">
         <div class="card__head">
-          <span class="card__icon" style="background:rgba(99,102,241,0.15);color:#818cf8" aria-hidden="true">
+          <span class="card__icon" style="--tone:#818cf8" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
           </span>
           <div>
@@ -379,7 +381,7 @@
         <!-- Kakovost zraka -->
       <section id="sec-zrak" class="card aq-card" aria-label="Kakovost zraka">
         <div class="card__head">
-          <span class="card__icon" style="background:rgba(52,211,153,0.15);color:#34d399" aria-hidden="true">
+          <span class="card__icon" style="--tone:#34d399" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10S2 17.52 2 12c0-2.76 1.12-5.26 2.93-7.07"/><path d="M8 12a4 4 0 1 1 8 0 4 4 0 0 1-8 0"/><path d="M12 8v4l2 2"/></svg>
           </span>
           <div>
@@ -394,7 +396,7 @@
         <!-- Požarna nevarnost -->
       <section id="sec-pozar" class="card fire-card" aria-label="Požarna nevarnost">
         <div class="card__head">
-          <span class="card__icon" style="background:rgba(251,146,60,0.15);color:#fb923c" aria-hidden="true">
+          <span class="card__icon" style="--tone:#fb923c" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C9 6 6 8.5 6 13a6 6 0 0 0 12 0c0-2.5-1.5-4.5-3-6-0.5 2-1.5 3-2 3.5C12.5 9 12 6 12 2zm0 16a3 3 0 0 1-3-3c0-2 1.5-3.5 2-5 .5 1.5 1.5 2.5 1 4 1-.5 2-2 2-3 .5 1 1 2 1 3a3 3 0 0 1-3 4z"/></svg>
           </span>
           <div>

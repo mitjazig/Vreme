@@ -20,10 +20,16 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/styles.css" />
+    <link rel="modulepreload" href="js/config.js" />
+    <link rel="modulepreload" href="js/sheets.js" />
+    <link rel="modulepreload" href="js/forecast.js" />
+    <link rel="modulepreload" href="js/pws.js" />
+    <link rel="modulepreload" href="js/charts.js" />
+    <link rel="modulepreload" href="js/outlook.js" />
     <script>
       try { if (localStorage.getItem('vreme-contrast') === 'high') document.documentElement.dataset.contrast = 'high'; } catch (e) {}
     </script>
-    <script src="vendor/chart.umd.min.js"></script>
+    <script src="vendor/chart.umd.min.js" defer></script>
   </head>
   <body>
     <div class="bg-gradient" aria-hidden="true"></div>
@@ -87,28 +93,32 @@
         </section>
 
         <div id="glance" class="glance" hidden aria-label="Hitri pregled"></div>
+
+        <section class="card brief-card" aria-label="Vreme na kratko">
+          <div class="card__head">
+            <span class="card__icon" style="--tone:#7dd3fc" aria-hidden="true">📝</span>
+            <div>
+              <h3 class="card__title">Vreme na kratko</h3>
+              <p class="card__desc" id="brief-sub">Rakitovec · IKOPER43</p>
+            </div>
+          </div>
+          <div id="outlook-content" class="outlook" aria-live="polite"></div>
+          <div id="brief-content" class="brief-content">
+            <p class="forecast-loading">Nalagam…</p>
+          </div>
+        </section>
       </div>
 
       <!-- ========== DANES ========== -->
       <div class="layer layer--today">
         <h2 class="layer__title">Danes</h2>
 
-        <section class="card brief-card" aria-label="Danes na kratko">
-          <div class="card__head">
-            <span class="card__icon" style="background:rgba(125,211,252,0.15);color:#7dd3fc" aria-hidden="true">📝</span>
-            <div>
-              <h3 class="card__title">Danes na kratko</h3>
-              <p class="card__desc" id="brief-sub">Rakitovec</p>
-            </div>
-          </div>
-          <div id="brief-content" class="brief-content">
-            <p class="forecast-loading">Nalagam…</p>
-          </div>
-        </section>
+        <div id="alerts-home" class="alerts-home" hidden></div>
+
 
         <section id="important-card" class="card important-card" hidden aria-label="Kaj je danes pomembno">
           <div class="card__head">
-            <span class="card__icon" style="background:rgba(251,146,60,0.15);color:#fb923c" aria-hidden="true">⚡</span>
+            <span class="card__icon" style="--tone:#fb923c" aria-hidden="true">⚡</span>
             <div>
               <h3 class="card__title">Kaj je danes pomembno?</h3>
               <p class="card__desc">Samo najbolj relevantno</p>
@@ -119,7 +129,7 @@
 
         <section class="card card--featured agro-card" aria-label="Lunarni kmetijski nasvet">
           <div class="card__head">
-            <span class="card__icon" style="background:rgba(74,222,128,0.18);color:#4ade80" aria-hidden="true">🌙</span>
+            <span class="card__icon" style="--tone:#4ade80" aria-hidden="true">🌙</span>
             <div>
               <h3 class="card__title">Kmetijski nasvet</h3>
               <p class="card__desc" id="agro-head-desc">Luna · setev · danes</p>
@@ -130,7 +140,7 @@
 
         <section id="timeline-card" class="card timeline-card" hidden aria-label="Časovnica dneva">
           <div class="card__head">
-            <span class="card__icon" style="background:rgba(129,140,248,0.15);color:#818cf8" aria-hidden="true">⏱</span>
+            <span class="card__icon" style="--tone:#818cf8" aria-hidden="true">⏱</span>
             <div>
               <h3 class="card__title">Časovnica dneva</h3>
               <p class="card__desc">Ključni dogodki</p>
@@ -150,7 +160,7 @@
 
         <section class="card" aria-label="Burja in jugo">
           <div class="card__head">
-            <span class="card__icon" style="background:rgba(56,189,248,0.15);color:#38bdf8" aria-hidden="true">🌬️</span>
+            <span class="card__icon" style="--tone:#38bdf8" aria-hidden="true">🌬️</span>
             <div>
               <h3 class="card__title">Burja / jugo</h3>
               <p class="card__desc" id="bora-sub">Obala · postaja + napoved</p>
@@ -163,7 +173,7 @@
 
         <section id="yesterday-card" class="card" hidden aria-label="Primerjava z včeraj">
           <div class="card__head">
-            <span class="card__icon" style="background:rgba(148,163,184,0.15);color:#94a3b8" aria-hidden="true">↔</span>
+            <span class="card__icon" style="--tone:#94a3b8" aria-hidden="true">↔</span>
             <div>
               <h3 class="card__title">Ob tej uri vs včeraj</h3>
               <p class="card__desc">Primerjava meritev</p>
@@ -174,7 +184,7 @@
 
         <section id="pressure-card" class="card" hidden aria-label="Trend tlaka">
           <div class="card__head">
-            <span class="card__icon" style="background:rgba(167,139,250,0.15);color:#a78bfa" aria-hidden="true">📉</span>
+            <span class="card__icon" style="--tone:#a78bfa" aria-hidden="true">📉</span>
             <div>
               <h3 class="card__title">Tlak</h3>
               <p class="card__desc">Trend · ne napoved</p>
@@ -185,7 +195,7 @@
 
         <section id="anomaly-card" class="card" hidden aria-label="Anomalije">
           <div class="card__head">
-            <span class="card__icon" style="background:rgba(244,63,94,0.12);color:#f43f5e" aria-hidden="true">📈</span>
+            <span class="card__icon" style="--tone:#f43f5e" aria-hidden="true">📈</span>
             <div>
               <h3 class="card__title">Anomalije</h3>
               <p class="card__desc">Danes vs večletno povprečje</p>
@@ -198,15 +208,19 @@
 
         <section class="card" aria-label="Postaja proti napovedi">
           <div class="card__head">
-            <span class="card__icon" style="background:rgba(99,102,241,0.15);color:#818cf8" aria-hidden="true">📊</span>
+            <span class="card__icon" style="--tone:#818cf8" aria-hidden="true">📊</span>
             <div>
               <h3 class="card__title">Postaja vs napoved</h3>
-              <p class="card__desc">Včeraj · ECMWF · ICON · GFS</p>
+              <p class="card__desc">Včeraj in statistika · ECMWF · ICON · GFS</p>
             </div>
           </div>
           <div id="skill-content" class="skill-content">
             <p class="forecast-loading">Nalagam…</p>
           </div>
+          <details id="verif" class="verif">
+            <summary>Podrobna statistika modelov · temperatura</summary>
+            <div class="verif-body"></div>
+          </details>
         </section>
 
         <div id="month-summary" class="card month-summary" hidden aria-label="Mesečni povzetek"></div>
@@ -220,7 +234,7 @@
 
         <section class="card chart-card chart-card--hero" aria-label="WU live graf">
           <div class="card__head">
-            <span class="card__icon" style="background:rgba(52,211,153,0.15);color:#34d399" aria-hidden="true">📡</span>
+            <span class="card__icon" style="--tone:#34d399" aria-hidden="true">📡</span>
             <div>
               <h3 class="card__title">WU live · danes</h3>
               <p class="card__desc" id="live-chart-sub">Hitre meritve · temperatura in sunki</p>
@@ -266,7 +280,7 @@
 
         <section class="card" aria-label="Veter roža">
           <div class="card__head">
-            <span class="card__icon" style="background:rgba(56,189,248,0.15);color:#38bdf8" aria-hidden="true">🌬️</span>
+            <span class="card__icon" style="--tone:#38bdf8" aria-hidden="true">🌬️</span>
             <div>
               <h3 class="card__title">Veter roža</h3>
               <p class="card__desc">Smer in jakost · <span id="wind-rose-info">zadnji 3 meseci</span></p>
@@ -300,7 +314,7 @@
 
         <section class="card bbq-home-card" aria-label="BBQ indeks">
           <div class="card__head">
-            <span class="card__icon" style="background:rgba(251,146,60,0.15);color:#fb923c" aria-hidden="true">🔥</span>
+            <span class="card__icon" style="--tone:#fb923c" aria-hidden="true">🔥</span>
             <div>
               <h3 class="card__title">BBQ indeks</h3>
               <p class="card__desc" id="bbq-home-sub">Rakitovec · trenutno</p>
@@ -311,9 +325,22 @@
           </div>
         </section>
 
+        <section class="card firewood-card" aria-label="Žaganje in priprava drv">
+          <div class="card__head">
+            <span class="card__icon" style="--tone:#d97706" aria-hidden="true">🪵</span>
+            <div>
+              <h3 class="card__title">Žaganje in priprava drv</h3>
+              <p class="card__desc" id="firewood-sub">Vreme (0–100) · Lunin koledar po izročilu</p>
+            </div>
+          </div>
+          <div id="firewood-content" class="firewood-content">
+            <p class="forecast-loading">Nalagam…</p>
+          </div>
+        </section>
+
         <section class="card mushroom-card" aria-label="Gobji indeks">
           <div class="card__head">
-            <span class="card__icon" style="background:rgba(52,211,153,0.15);color:#34d399" aria-hidden="true">🍄</span>
+            <span class="card__icon" style="--tone:#34d399" aria-hidden="true">🍄</span>
             <div>
               <h3 class="card__title">Gobji indeks</h3>
               <p class="card__desc" id="mushroom-sub">Dež · temperatura · sezona</p>
@@ -326,7 +353,7 @@
 
         <section class="card folk-card" aria-label="Ljudski rek">
           <div class="card__head">
-            <span class="card__icon" style="background:rgba(251,191,36,0.15);color:#fbbf24" aria-hidden="true">📜</span>
+            <span class="card__icon" style="--tone:#fbbf24" aria-hidden="true">📜</span>
             <div>
               <h3 class="card__title">Ljudski rek</h3>
               <p class="card__desc" id="folk-sub">Danes</p>
@@ -341,7 +368,7 @@
 
         <section class="card history-day-card" aria-label="Na današnji dan">
           <div class="card__head">
-            <span class="card__icon" style="background:rgba(167,139,250,0.15);color:#a78bfa" aria-hidden="true">🏛️</span>
+            <span class="card__icon" style="--tone:#a78bfa" aria-hidden="true">🏛️</span>
             <div>
               <h3 class="card__title">Na današnji dan</h3>
               <p class="card__desc" id="othis-sub">Zgodovina · svet</p>
