@@ -68,7 +68,7 @@ export function renderHomeAlerts(result, error) {
       <ul class="alert-list">
         ${shown.map((ev) => `<li class="alert-row alert-row--l${ev.level}">${eventRowInner(ev, result.now)}</li>`).join('')}
       </ul>
-      <p class="alerts-foot">${stale}Napoved ${clock(result.fetchedAt)} · ${officialLine()} · <a class="inline-link" href="./forecast.html#sec-alerts">vsa opozorila in časovnica</a></p>
+      <p class="alerts-foot">${stale}Napoved ${clock(result.fetchedAt)} · ${officialLine()} · <a class="inline-link" href="./forecast.html#sec-alerts">vsa opozorila in časovnica</a> · <a class="inline-link" href="./live.html">Vreme v živo</a></p>
     </section>`;
 }
 
