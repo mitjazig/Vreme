@@ -1033,33 +1033,41 @@ function renderFreeze(data, error) {
     el.innerHTML = `<p class="forecast-loading">Snežna meja ni na voljo.${error?.message ? ` (${error.message})` : ''}</p>`;
     return;
   }
-  const h = data.current.height;
-  const elev = data.stationElev ?? 500;
-  const above = h != null ? Math.max(0, Math.round(h - elev)) : null;
-  const risk = h != null && h <= elev + 200
-    ? (h <= elev ? 'Zmrzal pri tleh / sneg možen' : 'Snežna meja blizu postaje')
-    : 'Visoko nad postajo';
+  const cur = data.current;
+  const h = cur.height;
+  const elev = data.stationElev ?? 547;
+  const snowLine = cur.snowLine;
+  const above = snowLine != null ? Math.round(snowLine - elev) : null;
+  const risk = snowLine == null ? ''
+    : snowLine <= elev ? 'Sneg možen tudi pri postaji'
+      : snowLine <= elev + 300 ? 'Meja sneženja blizu postaje'
+        : `Meja sneženja ~${above} m nad Rakitovcem (${elev} m)`;
   const DAY_SL = ['ned', 'pon', 'tor', 'sre', 'čet', 'pet', 'sob'];
+  const models = Object.entries(cur.perModel ?? {})
+    .map(([n, v]) => `${n} ${v != null ? `${Math.round(v)} m` : '—'}`).join(' · ');
+  const spread = cur.min != null && cur.max != null && cur.max - cur.min >= 300
+    ? ` · modeli se razhajajo za ${Math.round(cur.max - cur.min)} m` : '';
 
   el.innerHTML = `
     <div class="freeze-hero">
-      <div class="freeze-hero__val">${h != null ? `${Math.round(h)} m` : '—'}</div>
+      <div class="freeze-hero__val">${snowLine != null ? `≈${Math.round(snowLine / 10) * 10} m` : '—'}</div>
       <div class="freeze-hero__body">
-        <span class="freeze-hero__lbl">Snežna meja (0 °C)</span>
-        <span class="freeze-hero__meta">${above != null ? `~${above} m nad Rakitovcem (${elev} m)` : ''}</span>
+        <span class="freeze-hero__lbl">Meja sneženja (ocena)</span>
+        <span class="freeze-hero__meta">Izoterma 0 °C: ${h != null ? `${Math.round(h / 10) * 10} m` : '—'} (mediana modelov)</span>
+        <span class="freeze-hero__meta">${models}${spread}</span>
         <span class="freeze-hero__risk">${risk}</span>
       </div>
     </div>
     <div class="freeze-days">
-      ${(data.daily ?? []).map((d, i) => {
+      ${(data.daily ?? []).slice(0, 5).map((d, i) => {
         const lbl = i === 0 ? 'Danes' : i === 1 ? 'Jutri' : `${DAY_SL[d.date.getDay()]} ${d.date.getDate()}.`;
         return `<div class="freeze-day">
           <span class="freeze-day__lbl">${lbl}</span>
-          <span class="freeze-day__val">${d.height != null ? `${Math.round(d.height)} m` : '—'}</span>
+          <span class="freeze-day__val">${d.snowLine != null ? `≈${Math.round(d.snowLine / 10) * 10} m` : '—'}</span>
         </div>`;
       }).join('')}
     </div>
-    <p class="tide-note">Open-Meteo · freezinglevel · poldne</p>`;
+    <p class="tide-note"><span class="src-tag src-tag--calc">izračun</span> Open-Meteo (ECMWF, ICON, GFS): izoterma 0 °C iz profila temperature, meja sneženja ≈ izoterma − 300 m (ocena, poldne). Ni uradna ocena ARSO.</p>`;
 }
 
 function renderSnowForecast(data, error) {
@@ -1109,7 +1117,7 @@ function renderSnowForecast(data, error) {
           <span class="snow-day__icon">${wmoIcon(d.code)}</span>
           <span class="snow-day__snow">${snowStr}</span>
           <span class="snow-day__t">${d.max != null ? Math.round(d.max) : '—'}° / ${d.min != null ? Math.round(d.min) : '—'}°</span>
-          <span class="snow-day__fl" title="Snežna meja">${freezeStr}</span>
+          <span class="snow-day__fl" title="Izoterma 0 °C (mediana modelov)">${freezeStr}</span>
         </div>`;
       }).join('')}
     </div>
@@ -1125,7 +1133,7 @@ function renderSnowForecast(data, error) {
           </div>`;
         }).join('')}
       </div>` : ''}
-    <p class="tide-note">cm = novi sneg · snežna meja = višina 0 °C (poldne)</p>`;
+    <p class="tide-note">cm = novi sneg · številka = izoterma 0 °C (mediana modelov, poldne)</p>`;
 }
 
 function renderWarnings(warnings) {
