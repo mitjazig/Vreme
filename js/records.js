@@ -351,7 +351,9 @@ function renderTrend(dailyByYear, years) {
   const el = $('#trend-wrap');
   if (!el) return;
 
-  const sorted = [...years].sort((a, b) => a - b);
+  // samo skoraj popolna leta (≥ 350 dni): tekoče leto brez decembra ni primerljivo s celimi leti
+  const sorted = [...years].sort((a, b) => a - b)
+    .filter((y) => (dailyByYear[y] ?? []).filter((d) => d.avg != null).length >= 350);
   const avgByYear = sorted.map((y) => {
     const daily = dailyByYear[y] ?? [];
     const temps = daily.filter((d) => d.avg != null).map((d) => d.avg);

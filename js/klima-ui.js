@@ -2,6 +2,7 @@
 import { KLIMA, ARSO_KOPER } from './klima-config.js';
 import { loadEra5, loadStationMonth } from './klima-data.js';
 import * as K from './klima-stats.js';
+import { renderRecords, renderIndices } from './klima-ui-10b.js';
 import { CHART, baseChartOptions } from './chart-theme.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -19,6 +20,7 @@ let data = null;
 let station = null;
 let charts = {};
 let controller = null;
+let renderId = 0;
 
 const src = (cls, label) => `<span class="agro-src agro-src--${cls}">${label}</span>`;
 const SRC_ERA = src('reanalysis', 'reanaliza ERA5');
@@ -162,7 +164,8 @@ function methodHtml() {
     <p><strong>Padavine:</strong> odstopanje v mm in delež normale; pri normali 0 deleža ni.</p>
     <p><strong>Percentil:</strong> delež referenčnih let z nižjo vrednostjo (enake štejejo polovično).</p>
     <p><strong>Popolnost:</strong> povprečje temperature za mesec ni izračunano pri 11 ali več manjkajočih dneh ali 5 zaporednih (smernice WMO). Vsote in števci dni zahtevajo vse dni. Normala zahteva vsaj ${Math.round(KLIMA.minRefShare * 100)} % referenčnih let (izbira portala). Manjkajoči podatki niso nikoli ničla.</p>
-    <p><strong>Pragovi dni:</strong> vroči Tmax ≥ 30 °C, tropske noči Tmin ≥ 20 °C, hladni Tmin < 0 °C, ledeni Tmax < 0 °C, padavinski ≥ ${KLIMA.wetDayMm} mm. Standardni indeksi ETCCDI (z drugačnimi neenačaji) še niso vključeni.</p>
+    <p><strong>Rekordi in indeksi:</strong> pravila popolnosti so navedena ob posameznem prikazu.</p>
+    <p><strong>Pragovi dni:</strong> vroči Tmax ≥ 30 °C, tropske noči Tmin ≥ 20 °C, hladni Tmin < 0 °C, ledeni Tmax < 0 °C, padavinski ≥ ${KLIMA.wetDayMm} mm. Standardni indeksi ETCCDI (z drugačnimi neenačaji) so v zavihku Indeksi.</p>
     <p><strong>Razlika do ARSO:</strong> za Koper 1991–2020 ERA5 daje približno 14,8 °C in 1265 mm na leto, ARSO postaja 15,0 °C in 988 mm; vročih dni je v ERA5 približno pol manj. Zato ERA5 primerjamo samo z ERA5.</p>
     <p>Kakovost naloženega niza: ${data.duplicates} podvojenih zapisov, ${data.invalid} neveljavnih vrednosti.</p></div>`, SRC_ERA);
 }
@@ -179,7 +182,18 @@ function render() {
   Object.values(charts).forEach((c) => c.destroy());
   charts = {};
   const loc = KLIMA.locations[state.location];
-  root.innerHTML = `<p class="agro-status">${esc(loc.label)} · ${SRC_ERA} · zadnji podatek <strong>${date(data.lastKey)}</strong> · normala ${refLabel()}</p>${panelHtml()}`;
+  renderId += 1;
+  const own = renderId;
+  const status = `<p class="agro-status">${esc(loc.label)} · ${SRC_ERA} · zadnji podatek <strong>${date(data.lastKey)}</strong> · normala ${refLabel()}</p>`;
+  if (state.tab === 'rekordi' || state.tab === 'indeksi') {
+    root.innerHTML = `${status}<div id="klima-panel"></div>`;
+    const host = root.querySelector('#klima-panel');
+    const isCurrent = () => own === renderId && host.isConnected;
+    if (state.tab === 'rekordi') renderRecords(host, data, state.location, isCurrent);
+    else renderIndices(host, data, state.location, state.period, isCurrent);
+    return;
+  }
+  root.innerHTML = `${status}${panelHtml()}`;
   if (state.tab === 'anomalije') drawCharts();
 }
 

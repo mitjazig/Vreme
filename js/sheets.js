@@ -188,8 +188,8 @@ async function fetchPrecipTotalBefore(date, year) {
   const sheetRef = sheetForYear(year);
   const sheetParam = typeof sheetRef === 'number' ? { gid: sheetRef } : { sheet: sheetRef };
   const q = [
-    'select Q',
-    `where C < ${dateQueryLiteral(date)} and Q is not null`,
+    'select W',
+    `where C < ${dateQueryLiteral(date)} and W is not null`,
     'order by C desc limit 1',
   ].join(' ');
   try {
@@ -298,7 +298,7 @@ function normalizeReading(row) {
   return {
     time,
     // Named cols first, then col-ID fallbacks (O=Temp, M=Humidity, L=Winddir, S=Windspeed,
-    // T=Windgust, U=Pressure, V=Preciprate, W=DailyRain, K=UV, G=Solar, Q=Preciptotal)
+    // T=Windgust, U=Pressure, V=Preciprate, W=Preciptotal, K=UV, G=Solar, Q=Dewpt)
     temp:        num(pick(row, 'Temp')          ?? row.O),
     humidity:    num(pick(row, 'Humidity')       ?? row.M),
     windDir:     num(pick(row, 'Winddir')        ?? row.L),
@@ -306,10 +306,10 @@ function normalizeReading(row) {
     windGust:    num(pick(row, 'Windgust')       ?? row.T),
     pressure:    num(pick(row, 'Pressure')       ?? row.U),
     precipRate:  num(pick(row, 'Preciprate')     ?? row.V),
-    precipTotal: num(pick(row, 'Preciptotal')    ?? row.Q),
+    precipTotal: num(pick(row, 'Preciptotal')    ?? row.W),
     uv:          num(pick(row, 'Uv')             ?? row.K),
     solar:       num(pick(row, 'Solarradiation') ?? row.G),
-    dewpt:       num(pick(row, 'Dewpt')),
+    dewpt:       num(pick(row, 'Dewpt')          ?? row.Q),
   };
 }
 
