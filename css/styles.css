@@ -4895,3 +4895,17 @@ html[data-contrast="high"] .meteogram-day.is-wide {
 .agro-night__min { margin:0 0 .4rem; } .agro-night__min strong { font-size:1.35rem; }
 .agro-night__dl { display:grid; grid-template-columns:auto 1fr; gap:.15rem .6rem; margin:0; font-size:.8rem; }
 .agro-night__dl dt { color:var(--muted,#94a3b8); } .agro-night__dl dd { margin:0; }
+
+/* ——— Klimatološki observatorij (10A) ——— */
+.page-klima .agro-card { margin-top:1rem; }
+.klima-form { margin-bottom:.8rem; align-items:flex-end; }
+.klima-custom { display:flex; flex-wrap:wrap; gap:.6rem; align-items:flex-end; }
+.klima-custom[hidden] { display:none; }
+.klima-custom input { width:6rem; background:rgba(15,23,42,.6); color:inherit; border:1px solid rgba(148,163,184,.4); border-radius:8px; padding:.35rem .5rem; font:inherit; }
+.klima-heads { display:grid; grid-template-columns:1fr 1fr; gap:.8rem; margin-bottom:.7rem; }
+.klima-heads > div { display:flex; flex-direction:column; gap:.15rem; }
+.klima-lbl { font-size:.75rem; color:var(--muted,#94a3b8); }
+.klima-num { font-size:1.55rem; }
+.klima-anom { font-size:.85rem; }
+.klima-warm { color:#f87171; } .klima-cold { color:#60a5fa; }
+.klima-current { background:rgba(251,191,36,.12); }
