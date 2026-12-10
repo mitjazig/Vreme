@@ -136,3 +136,8 @@ export async function loadCells(fromYear, toYear) {
   cellsCache = { key, cells };
   return cells;
 }
+
+/** Že naloženi niz (pomnilnik ali začasna hramba) brez zahtevka na API. */
+export function peekEra5(locationId) {
+  return cache.get(locationId) ?? restore(locationId);
+}
