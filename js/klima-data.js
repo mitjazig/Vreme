@@ -1,5 +1,6 @@
 /**
- * Podatki observatorija: reanaliza ERA5 (Open-Meteo Historical API), samo dnevne vrednosti, samo v pomnilniku.
+ * Podatki observatorija: reanaliza ERA5 (Open-Meteo Historical API),  samo dnevne vrednosti.
+ * Hramba: pomnilnik in začasno sessionStorage (izbriše se ob zaprtju zavihka, velja le isti dan); brez trajnega arhiva.
  * Naloži se šele ob odprtju strani. Starejše obdobje se zahteva le, ko ga uporabnik izbere.
  */
 import { KLIMA } from './klima-config.js';
@@ -10,13 +11,33 @@ import { fetchMonthReadings, fetchYearReadings } from './sheets.js';
 import { YEAR_SHEETS } from './config.js';
 
 const num = (v) => (v == null || !Number.isFinite(v) ? null : v);
-const cache = new Map(); // locationId → {startYear, data}
+const cache = new Map(); // locationId → data
+const STORE = 'klima-era5-v1:';
+
+/** Niz iz začasne hrambe; samo če je bil naložen danes. */
+function restore(locationId) {
+  try {
+    const s = JSON.parse(sessionStorage.getItem(STORE + locationId));
+    if (!s || localDateKey(s.fetchedAt) !== localDateKey(Date.now())) return null;
+    const { rows, ...meta } = s;
+    const map = new Map(rows.map(([key, tmean, tmax, tmin, p]) => [key, { key, tmean, tmax, tmin, p }]));
+    return { ...meta, map };
+  } catch { return null; }
+}
+
+function persist(locationId, { map, ...meta }) {
+  try {
+    const rows = [...map.values()].map((d) => [d.key, d.tmean, d.tmax, d.tmin, d.p]);
+    sessionStorage.setItem(STORE + locationId, JSON.stringify({ ...meta, rows }));
+  } catch { /* poln ali onemogočen sessionStorage: ostane pomnilnik */ }
+}
 
 /**
  * @returns {{map, lastKey, startYear, duplicates, invalid, elevation, fetchedAt}}
  */
 export async function loadEra5(locationId, startYear, { signal, force = false } = {}) {
-  const hit = cache.get(locationId);
+  const hit = cache.get(locationId) ?? (force ? null : restore(locationId));
+  if (hit) cache.set(locationId, hit);
   if (!force && hit && hit.startYear <= startYear) return hit;
   const loc = KLIMA.locations[locationId];
   // december predhodnega leta zaradi meteorološke zime
@@ -45,6 +66,7 @@ export async function loadEra5(locationId, startYear, { signal, force = false } 
   if (!lastKey) throw new Error('Ni veljavnih podatkov');
   const data = { map, lastKey, startYear, duplicates, invalid, elevation: j.elevation ?? loc.elevation, fetchedAt: Date.now() };
   cache.set(locationId, data);
+  persist(locationId, data);
   return data;
 }
 

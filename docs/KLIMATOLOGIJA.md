@@ -1,6 +1,6 @@
-# Klimatološki observatorij (fazi 10A, 10B)
+# Klimatološki observatorij (faze 10A–10C)
 
-Stran `klima.html`: Pregled, Anomalije, Metodologija. Vse v brskalniku, podatki samo v pomnilniku.
+Stran `klima.html`: Pregled, Anomalije, Metodologija. Vse v brskalniku, podatki v pomnilniku in začasno v zavihku (glej spodaj).
 
 ## Viri
 - **ERA5** (Open-Meteo Historical API, `models=era5`, dnevno): T povprečna/najvišja/najnižja, padavine. Točki Rakitovec (547 m, privzeto) in Koper (56 m). Naloži se od decembra pred začetkom reference (privzeto 1990) do včeraj; starejše šele ob izbiri.
@@ -37,3 +37,13 @@ FD, ID, SU, TR, TXx, TNn, TX90p, TN90p, TX10p, TN10p, WSDI, CSDI, CDD, CWD, Rx1d
 - `records.html`: letni trend upošteva le popolna leta.
 
 Testi: `node tests/klima-10b.test.mjs`
+
+## 10C: trendi in podnebne črte
+- Vrsta od 1961 (ERA5), samo zaključena leta oziroma sezone; trend le pri vsaj 20 letih (izbira portala).
+- Linearna regresija, Senov naklon (na desetletje), Mann-Kendall s popravkom variance po Hamed in Rao (1998); popravnega faktorja pod 1 ne uporabimo. Drseča povprečja 5/10/30 let so pripisana zadnjemu letu okna. Brez ekstrapolacije.
+- Podnebne črte (zamisel: Ed Hawkins): odstop letnega povprečja od izbranega referenčnega obdobja, simetrična barvna lestvica; izvoz PNG 1200×630 in deljenje, kjer ga brskalnik podpira.
+
+Testi: `node tests/klima-10c.test.mjs`
+
+## Začasna hramba ERA5
+Naloženi niz se hrani v `sessionStorage` (do zaprtja zavihka, največ isti dan), da osvežitev strani ne troši urne omejitve Open-Meteo. Gumb »Osveži« podatke naloži na novo.
