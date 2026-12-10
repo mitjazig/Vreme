@@ -1,4 +1,4 @@
-# Agrometeorologija (faze 9A, 9B-1, 9B-2)
+# Agrometeorologija (faze 9A, 9B)
 
 Stran `agro.html` (Pregled, Tla in voda). Vse v odjemalcu, podatki samo v pomnilniku.
 
@@ -34,3 +34,11 @@ Stran `agro.html` (Pregled, Tla in voda). Vse v odjemalcu, podatki samo v pomnil
 - **Kategorije potrebe niso opredeljene** (ni citiranega vira za meje); prikazane so samo številke. Premalo podatkov (< 80 % dni v oknu) → »premalo podatkov«, ne »majhna potreba«.
 - Kc velja za subhumidno podnebje (RHmin 45 %, veter 2 m/s); v burji in suši je lahko dejanska poraba večja.
 - Datoteke: `js/agro-crops.js`, `js/agro-irrigation.js`, `tests/agro-irrigation.test.mjs`.
+
+## 9B-3: pregled noči (pozeba)
+- Naslednje 3 noči, okno 18.00–9.00 (pred 9. uro je prva noč tekoča). Brez novih klicev: urni podatki treh modelov, ki jih uporabljajo opozorila.
+- Najnižja T na 2 m (mediana in razpon), ocena pri tleh, ura minimuma, ure pod 0 °C, rosišče, oblačnost, veter, ujemanje modelov. Model šteje pri ≥ 80 % ur.
+- Ocena pri tleh in pragi so isti kot v opozorilih (`alerts-config.js`, `T.frost*`). Sezona opozoril ostane marec–maj in oktober.
+- Tip ohlajanja: sevalno (oblačnost ≤ 40 % in veter ≤ 10 km/h), vetrovno (veter > 10 km/h in T ≤ 0 °C), sicer nedoločeno.
+- Pragov po kulturah ni (brez citiranega vira).
+- Datoteke: `js/agro-frost.js`, `tests/agro-frost.test.mjs`.

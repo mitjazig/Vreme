@@ -7,6 +7,7 @@ import { gddSeries, seasonStats, GDD_METHOD } from './agro-gdd.js';
 import { agroBrief } from './agro-brief.js';
 import { CROPS, CROPS_NO_SOURCE, STAGES, KC_SOURCE } from './agro-crops.js';
 import { cropNeed } from './agro-irrigation.js';
+import { frostNights, frostAlertSeason } from './agro-frost.js';
 import { whenText } from './alerts-engine.js';
 import { CHART, baseChartOptions } from './chart-theme.js';
 
@@ -113,7 +114,7 @@ function frostHeatCard(v, d) {
   const noData = ['frost', 'heat'].some((h) => hz[h]?.status === 'nodata');
   let body;
   if (!d.alerts?.anyData) body = '<p class="verif-msg">Napovedi za oceno pozebe in vročine ni na voljo. To ne pomeni, da nevarnosti ni.</p>';
-  else if (!evs.length) body = `<p class="agro-line">V naslednjih 72 urah model ne kaže pozebe, poledice ali visoke vročine${noData ? ' (za nekatere nevarnosti manjkajo podatki)' : ''}.</p>`;
+  else if (!evs.length) body = `<p class="agro-line">Za naslednjih 72 ur ni opozoril za pozebo, poledico ali visoko vročino${noData ? ' (za nekatere nevarnosti manjkajo podatki)' : ''}. Opozorila o pozebi so sezonska; nočne temperature so v Pregledu noči.</p>`;
   else body = `<ul class="alert-list">${evs.map((e) => `<li class="alert-row alert-row--l${e.level}"><span class="alert-row__icon" aria-hidden="true">${e.icon}</span><span class="alert-row__body"><span class="alert-row__title">${esc(e.title)}</span><span class="alert-row__when">${esc(whenText(e, d.alerts.now))}</span></span></li>`).join('')}</ul>`;
   return card('Pozeba in vročina', '🌡️', `${body}<p class="agro-note">Temperatura zraka na 2 m ni temperatura ob tleh ali na rastlini; ob jasni, mirni noči je ob tleh lahko precej hladneje. Napoved za Rakitovec ne velja za mrazišča in druge mikrolokacije. Lastni izračun, ne uradno opozorilo; <a class="inline-link" href="./forecast.html#sec-alerts">podrobnosti</a>.</p>`, `${src('calc')} ${src('model')}`);
 }
@@ -183,9 +184,39 @@ function soilChart() {
   });
 }
 
+/* ——— Pregled noči (9B-3) ——— */
+const COOLING = { radiative: 'sevalno (jasno, mirno)', advective: 'vetrovno (dotok hladnega zraka)', unclear: 'nedoločeno' };
+function nightCard(d) {
+  const nights = frostNights(d.hourlyModels, d.now);
+  const dayName = (k) => new Date(`${k}T12:00:00`).toLocaleDateString('sl-SI', { weekday: 'short', day: 'numeric', month: 'numeric' });
+  const t = (v) => (v == null ? '–' : `${f1(v)} °C`);
+  const items = nights.map((n) => {
+    const title = `Noč ${dayName(n.key)} → ${dayName(addDays(n.key, 1))}`;
+    if (n.status !== 'ok') return `<li class="agro-night"><h4 class="agro-night__title">${title}</h4><p class="muted">Ni ocene (premalo podatkov). To ne pomeni, da pozebe ne bo.</p></li>`;
+    const cls = n.tmin < 0 ? ' agro-night--frost' : n.ground != null && n.ground < 0 ? ' agro-night--ground' : '';
+    const range = n.models > 1 ? ` <span class="muted">(modeli ${f1(n.tminLo)} do ${f1(n.tminHi)})</span>` : '';
+    const dew = n.dew == null ? '–' : `${f1(n.dew)} °C${n.dew < 0 ? ' (pod lediščem: verjetnejša slana kot rosa)' : ''}`;
+    return `<li class="agro-night${cls}"><h4 class="agro-night__title">${title}</h4>
+      <p class="agro-night__min"><strong>${t(n.tmin)}</strong> na 2 m${range}</p>
+      <dl class="agro-night__dl">
+        <dt>Ocena pri tleh</dt><dd>${t(n.ground)}</dd>
+        <dt>Najhladneje ob</dt><dd>${clock(n.at)}</dd>
+        <dt>Pod 0 °C (2 m)</dt><dd>${n.hoursBelow0} h</dd>
+        <dt>Rosišče</dt><dd>${dew}</dd>
+        <dt>Oblačnost, veter</dt><dd>${n.cloud == null ? '–' : `${f0(n.cloud)} %`}, ${n.wind == null ? '–' : `${f0(n.wind)} km/h`}</dd>
+        <dt>Ohlajanje</dt><dd>${COOLING[n.type]}</dd>
+        <dt>Ujemanje modelov</dt><dd>${n.below0}/${n.models} pod 0 °C na 2 m${n.groundModels ? `, ${n.groundBelow0}/${n.groundModels} pri tleh` : ''}</dd>
+      </dl></li>`;
+  }).join('');
+  const season = frostAlertSeason(nights[0].key) ? '' : ' Zdaj je <strong>zunaj sezone opozoril o pozebi</strong> (marec–maj, oktober), zato opozorila zanjo ne sprožimo, pregled noči pa velja vse leto.';
+  return card('Pregled noči', '🌙', `<ul class="agro-nights">${items}</ul>
+    <p class="agro-note">Okno noči 18.00–9.00; vrednosti so mediana modelov. Ocena pri tleh = T na 2 m − 2,5 °C ob jasnem in mirnem vremenu, sicer − 0,5 °C (groba ocena). Tip ohlajanja je poenostavljena razlaga, ne diagnoza. V mraziščih in dolinah je lahko precej hladneje. Pragov škode po kulturah ne podajamo.${season}</p>`, `${src('model')} ${src('calc')}`);
+}
+
 /* ——— plošče ——— */
 function overviewHtml(v, d) {
   return `<section class="card agro-card agro-brief-card"><div class="card__head"><span class="card__icon" aria-hidden="true">🌾</span><div><h3 class="card__title">Agrometeorološki povzetek</h3><p class="card__desc">samodejno iz podatkov · ${src('calc')}</p></div></div><div class="agro-body">${briefHtml(v, d)}</div></section>
+    ${nightCard(d)}
     <div class="agro-grid">${rainCard(v)}${waterCard(v)}${soilCard(v)}${frostHeatCard(v, d)}${gddCard(v)}</div>`;
 }
 
@@ -208,7 +239,7 @@ function soilWaterHtml(v, d) {
       <p><strong>Klimatska vodna bilanca</strong> = padavine − referenčna evapotranspiracija ET₀ (FAO-56 Penman–Monteith, kot jo izračuna Open-Meteo). Ni popolna bilanca parcele in ni razglasitev suše. Padavine in ET₀ sta lahko iz različnih virov (označeno).</p>
       <p><strong>Sušno obdobje:</strong> zaporedni dnevi z manj kot ${AGRO.dryDayMm} mm padavin; dan brez podatka prekine štetje.</p>
       <p><strong>Tla:</strong> modelska ocena za mrežno točko, ne za vašo parcelo. Vlažnost prikazujemo v m³/m³ z razponom zadnjih 14 dni; kategorij (suho/vlažno) ne podajamo, ker jih brez lastnosti tal in kulture ni mogoče utemeljeno določiti.</p>
-      <p>Potencialna vodna potreba kulture: ETc = Kc · ET₀ (FAO-56), brez kategorij in brez količin namakanja. Indeks pozebe po kulturah in drugi rastlinski moduli še niso vključeni.</p></div></details>`;
+      <p>Potencialna vodna potreba kulture: ETc = Kc · ET₀ (FAO-56), brez kategorij in brez količin namakanja. Pragi pozebe po kulturah in drugi rastlinski moduli še niso vključeni.</p></div></details>`;
 }
 
 

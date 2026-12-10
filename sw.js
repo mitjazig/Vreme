@@ -1,4 +1,4 @@
-const CACHE = 'vreme-pwa-static-v86';
+const CACHE = 'vreme-pwa-static-v87';
 
 const PWS_STATION = 'IKOPER43';
 const PWS_API_KEY = '422e0bf8dee443c2ae0bf8dee4e3c22c';
@@ -44,6 +44,7 @@ const ASSETS = [
   './js/agro-spi.js',
   './js/agro-crops.js',
   './js/agro-irrigation.js',
+  './js/agro-frost.js',
   './js/agro-brief.js',
   './js/agro-data.js',
   './js/agro-ui.js',
