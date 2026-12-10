@@ -4910,3 +4910,5 @@ html[data-contrast="high"] .meteogram-day.is-wide {
 .klima-warm { color:#f87171; } .klima-cold { color:#60a5fa; }
 .klima-current { background:rgba(251,191,36,.12); }
 .klima-group th { padding-top:.8rem; color:var(--muted,#94a3b8); font-size:.78rem; text-transform:uppercase; }
+.klima-stripes { width:100%; height:auto; border-radius:.6rem; }
+.klima-actions { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
