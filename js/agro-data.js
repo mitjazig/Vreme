@@ -4,6 +4,7 @@
  */
 import { cached, loadAlerts } from './alerts-data.js';
 import { fetchReadingsRange } from './sheets.js';
+import { fetchAlertForecast } from './forecast.js';
 import { localDateKey, zonedMs } from './alerts-engine.js';
 import { stationDailyRain, mergeDaily, addDays } from './agro-water.js';
 import { AGRO } from './agro-config.js';
@@ -81,6 +82,8 @@ export async function loadAgro({ force = false } = {}) {
     cached('agro-station', () => fetchStationReadings(stStart, new Date(zonedMs(addDays(todayKey, 1), 0))), force),
     loadAlerts({ force }),
   ]);
+  // isti predpomnilnik kot opozorila (brez dodatnega klica)
+  const hourlyModels = await cached('forecast', fetchAlertForecast).catch(() => null);
   const errors = {};
   if (fc.status === 'rejected') errors.forecast = fc.reason?.message ?? 'napaka';
   if (era.status === 'rejected') errors.archive = era.reason?.message ?? 'napaka';
@@ -94,7 +97,7 @@ export async function loadAgro({ force = false } = {}) {
     forecast: forecast?.daily ?? [],
     station: stationDailyRain(readings),
   }, todayKey);
-  return { now, todayKey, yesterday, jan1, days, forecast, readings, errors, fetchedAt: forecast?.fetchedAt ?? now, alerts: al.status === 'fulfilled' ? al.value : null };
+  return { now, todayKey, yesterday, jan1, days, forecast, readings, errors, fetchedAt: forecast?.fetchedAt ?? now, alerts: al.status === 'fulfilled' ? al.value : null, hourlyModels };
 }
 
 /**

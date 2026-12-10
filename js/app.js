@@ -229,18 +229,31 @@ function todayMinMax(readings) {
   return { min, max, avg };
 }
 
-/** Klima za današnji koledarski dan (pretekla leta) – s predpomnilnikom */
-async function loadClimateForToday() {
-  const now = new Date();
-  const month = now.getMonth() + 1;
-  const day = now.getDate();
-  const curYear = now.getFullYear();
-  const lsKey = `vreme-climate-v1-${month}-${day}`;
+/** Povzetek meritev enega dne; padavine = najvišja vrednost dnevnega števca. */
+function summarizeDay(year, readings) {
+  const temps = readings.map((x) => x.temp).filter((t) => t != null);
+  const rain = readings.map((x) => x.precipTotal).filter((v) => v != null);
+  const windGusts = readings.map((x) => x.windGust).filter((g) => g != null);
+  return {
+    year,
+    n: temps.length,
+    min: temps.length ? Math.min(...temps) : null,
+    max: temps.length ? Math.max(...temps) : null,
+    avg: temps.length ? temps.reduce((s, t) => s + t, 0) / temps.length : null,
+    rain: rain.length ? Math.max(...rain) : null,
+    wind: windGusts.length ? Math.max(...windGusts) : null,
+  };
+}
 
-  try {
-    const cached = JSON.parse(localStorage.getItem(lsKey) || 'null');
-    if (cached?.entries?.length && cached.year === curYear) return cached;
-  } catch { /* ignore */ }
+const climateByDay = new Map(); // samo v pomnilniku (brez trajnega shranjevanja meritev)
+
+/** Meritve postaje za koledarski dan datuma `date` v preteklih letih. */
+async function loadClimateForToday(date = new Date()) {
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+  const curYear = date.getFullYear();
+  const key = `${curYear}-${month}-${day}`;
+  if (climateByDay.has(key)) return climateByDay.get(key);
 
   const pastYears = Object.keys(YEAR_SHEETS)
     .map(Number)
@@ -250,31 +263,12 @@ async function loadClimateForToday() {
   if (!pastYears.length) return { entries: [], year: curYear };
 
   const results = await Promise.allSettled(
-    pastYears.map((y) => fetchDayReadings(y, month, day).then((r) => ({ year: y, readings: r }))),
+    pastYears.map((y) => fetchDayReadings(y, month, day).then((r) => summarizeDay(y, r))),
   );
-
-  const entries = results
-    .filter((r) => r.status === 'fulfilled' && r.value.readings.length)
-    .map((r) => {
-      const { year, readings } = r.value;
-      const temps = readings.map((x) => x.temp).filter((t) => t != null);
-      const precip = readings.length ? (readings[readings.length - 1].precipTotal ?? 0) : 0;
-      const windGusts = readings.map((x) => x.windGust).filter((g) => g != null);
-      const avg = temps.length ? temps.reduce((s, t) => s + t, 0) / temps.length : null;
-      return {
-        year,
-        min: temps.length ? Math.min(...temps) : null,
-        max: temps.length ? Math.max(...temps) : null,
-        avg,
-        rain: precip,
-        wind: windGusts.length ? Math.max(...windGusts) : null,
-      };
-    });
+  const entries = results.filter((r) => r.status === 'fulfilled' && r.value.n).map((r) => r.value);
 
   const payload = { entries, year: curYear, month, day };
-  try {
-    localStorage.setItem(lsKey, JSON.stringify(payload));
-  } catch { /* quota */ }
+  if (entries.length) climateByDay.set(key, payload);
   return payload;
 }
 
@@ -284,67 +278,50 @@ function fmtDelta(d, unit = '°') {
   return `${sign}${d.toFixed(1)}${unit}`;
 }
 
-async function renderAnomaly(readings) {
+/** Včerajšnji (zaključen) dan proti istemu datumu v preteklih letih – samo meritve postaje. */
+async function renderAnomaly() {
   const el = document.getElementById('anomaly-content');
   const card = document.getElementById('anomaly-card');
   if (!el) return;
 
   el.innerHTML = '<p class="forecast-loading">Nalagam…</p>';
-  const today = todayMinMax(readings);
-  const climate = await loadClimateForToday();
-  const entries = climate.entries ?? [];
+  const y = new Date();
+  y.setDate(y.getDate() - 1);
+  const [readings, climate] = await Promise.all([
+    fetchDayReadings(y.getFullYear(), y.getMonth() + 1, y.getDate()),
+    loadClimateForToday(y),
+  ]);
+  const day = summarizeDay(y.getFullYear(), readings);
+  // popoln dan: vsaj 18 urnih meritev
+  const entries = (climate.entries ?? []).filter((e) => e.n >= 18);
 
-  if (!entries.length || today.max == null) {
+  if (!entries.length || day.n < 18) {
     if (card) card.hidden = true;
     return;
   }
   if (card) card.hidden = false;
 
-  const maxs = entries.map((e) => e.max).filter((v) => v != null);
-  const mins = entries.map((e) => e.min).filter((v) => v != null);
-  const avgs = entries.map((e) => e.avg).filter((v) => v != null);
-  const rains = entries.map((e) => e.rain).filter((v) => v != null);
-
-  const climMax = maxs.reduce((s, v) => s + v, 0) / maxs.length;
-  const climMin = mins.reduce((s, v) => s + v, 0) / mins.length;
-  const climAvg = avgs.length ? avgs.reduce((s, v) => s + v, 0) / avgs.length : null;
-  const climRain = rains.length ? rains.reduce((s, v) => s + v, 0) / rains.length : 0;
-
-  const dMax = today.max - climMax;
-  const dMin = today.min != null ? today.min - climMin : null;
-  const dAvg = today.avg != null && climAvg != null ? today.avg - climAvg : null;
-
-  const yearsN = entries.length;
-  const dateLabel = new Date().toLocaleDateString('sl-SI', { day: 'numeric', month: 'long' });
-
+  const mean = (k) => entries.reduce((s, e) => s + e[k], 0) / entries.length;
   const deltaCls = (d) => {
-    if (d == null) return '';
     if (Math.abs(d) < 1) return 'anom--flat';
     return d > 0 ? 'anom--hot' : 'anom--cold';
   };
+  const item = (label, k) => {
+    const clim = mean(k);
+    const d = day[k] - clim;
+    return `<div class="anom-item">
+        <span class="anom-item__lbl">${label}</span>
+        <span class="anom-item__now">${day[k].toFixed(1)}°</span>
+        <span class="anom-item__clim">povp. ${clim.toFixed(1)}°</span>
+        <span class="anom-item__delta ${deltaCls(d)}">${fmtDelta(d)}</span>
+      </div>`;
+  };
+  const dateLabel = y.toLocaleDateString('sl-SI', { day: 'numeric', month: 'long' });
 
   el.innerHTML = `
-    <div class="anom-grid">
-      <div class="anom-item">
-        <span class="anom-item__lbl">Max danes</span>
-        <span class="anom-item__now">${today.max.toFixed(1)}°</span>
-        <span class="anom-item__clim">povp. ${climMax.toFixed(1)}°</span>
-        <span class="anom-item__delta ${deltaCls(dMax)}">${fmtDelta(dMax)}</span>
-      </div>
-      <div class="anom-item">
-        <span class="anom-item__lbl">Min danes</span>
-        <span class="anom-item__now">${today.min != null ? today.min.toFixed(1) + '°' : '—'}</span>
-        <span class="anom-item__clim">povp. ${climMin.toFixed(1)}°</span>
-        <span class="anom-item__delta ${deltaCls(dMin)}">${fmtDelta(dMin)}</span>
-      </div>
-      <div class="anom-item">
-        <span class="anom-item__lbl">Povp. T</span>
-        <span class="anom-item__now">${today.avg != null ? today.avg.toFixed(1) + '°' : '—'}</span>
-        <span class="anom-item__clim">povp. ${climAvg != null ? climAvg.toFixed(1) + '°' : '—'}</span>
-        <span class="anom-item__delta ${deltaCls(dAvg)}">${fmtDelta(dAvg)}</span>
-      </div>
-    </div>
-    <p class="tide-note">${dateLabel} · odstop od povprečja ${yearsN} ${yearsN === 1 ? 'leta' : yearsN < 5 ? 'let' : 'let'} · padavine klima ~${climRain.toFixed(1)} mm</p>`;
+    <div class="anom-grid">${item('Najvišja', 'max')}${item('Najnižja', 'min')}${item('Povprečna', 'avg')}</div>
+    <p class="tide-note">Včeraj, ${dateLabel} · postaja IKOPER43 proti istemu dnevu v ${entries.length} preteklih letih (premalo za klimatološko normalo).
+      <a class="inline-link" href="./klima.html">Klimatološki observatorij</a></p>`;
 }
 
 /** —— Meteoalarm opozorila —— */
@@ -1193,9 +1170,10 @@ function renderAll(bundle, fromCache = false) {
   initVerification();
   renderSunStrip();
   renderDayFact(latest);
-  renderAnomaly(readings).then(() => {
-    // anomaly delta for highlights – read from card if rendered
-  }).catch(() => {});
+  renderAnomaly().catch(() => {
+    const card = document.getElementById('anomaly-card');
+    if (card) card.hidden = true;
+  });
   renderLiveWuChart();
   renderTimelineAndRain(readings).then((windFc) => {
     if (!windFc) return;

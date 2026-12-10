@@ -1,0 +1,27 @@
+# Klimatološki observatorij (faza 10A)
+
+Stran `klima.html`: Pregled, Anomalije, Metodologija. Vse v brskalniku, podatki samo v pomnilniku.
+
+## Viri
+- **ERA5** (Open-Meteo Historical API, `models=era5`, dnevno): T povprečna/najvišja/najnižja, padavine. Točki Rakitovec (547 m, privzeto) in Koper (56 m). Naloži se od decembra pred začetkom reference (privzeto 1990) do včeraj; starejše šele ob izbiri.
+- **Postaja IKOPER43**: ločena kartica tekočega meseca, brez normale (podatki od 2020).
+- **ARSO Koper 1991–2020**: ročni prepis v `js/klima-config.js` (10. 12. 2026), prikazan samo pri lokaciji Koper in samo za primerjavo.
+
+## Metodologija
+- Referenca 1991–2020 (izbira: 1981–2010, 1971–2000, 1961–1990, lastna ≥ 10 let).
+- Tekoči mesec/sezona/leto proti istemu koledarskemu oknu; zima (DJF) šteje k letu januarja.
+- Povprečje T: mesec neveljaven pri ≥ 11 manjkajočih ali ≥ 5 zaporednih dneh (WMO). Vsote in števci zahtevajo vse dni. Normala ≥ 80 % referenčnih let (izbira portala, ni preverjena v WMO-1203).
+- Dnevna normala: povprečje ± 5 dni čez referenčna leta.
+- Percentil: delež nižjih referenčnih let + polovica enakih.
+
+## ERA5 proti ARSO (Koper, 1991–2020)
+T 14,8 proti 15,0 °C; Tmax 17,9 proti 19,3; padavine 1265 proti 988 mm; vroči dnevi 20 proti 39; tropske noči 55 proti 45.
+
+## Omejitve
+Open-Meteo brezplačno: 600/min, 5000/h, 10000/dan klicev; dolga obdobja štejejo večkrat. Samo nekomercialna raba. Rekordi, indeksi, trendi, valovi, črte in koledar pridejo v 10B–10F.
+
+## Domača stran
+Kartica »Anomalije« primerja **včerajšnji** zaključen dan postaje z istim datumom preteklih let (prej je primerjala nedokončan današnji dan in meritve shranjevala v localStorage).
+
+## Testi
+`node tests/klima.test.mjs`

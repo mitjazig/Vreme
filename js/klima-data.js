@@ -1,0 +1,66 @@
+/**
+ * Podatki observatorija: reanaliza ERA5 (Open-Meteo Historical API), samo dnevne vrednosti, samo v pomnilniku.
+ * Naloži se šele ob odprtju strani. Starejše obdobje se zahteva le, ko ga uporabnik izbere.
+ */
+import { KLIMA } from './klima-config.js';
+import { cleanDays, lastDataKey } from './klima-stats.js';
+import { localDateKey } from './alerts-engine.js';
+import { addDays, stationDailyRain } from './agro-water.js';
+import { fetchMonthReadings } from './sheets.js';
+
+const num = (v) => (v == null || !Number.isFinite(v) ? null : v);
+const cache = new Map(); // locationId → {startYear, data}
+
+/**
+ * @returns {{map, lastKey, startYear, duplicates, invalid, elevation, fetchedAt}}
+ */
+export async function loadEra5(locationId, startYear, { signal, force = false } = {}) {
+  const hit = cache.get(locationId);
+  if (!force && hit && hit.startYear <= startYear) return hit;
+  const loc = KLIMA.locations[locationId];
+  // december predhodnega leta zaradi meteorološke zime
+  const startOf = (y) => (y <= KLIMA.firstYear ? `${KLIMA.firstYear}-01-01` : `${y - 1}-12-01`);
+  // če del niza že imamo, zahtevamo samo manjkajoči starejši del (omejitve API)
+  const older = !force && hit ? hit : null;
+  const params = new URLSearchParams({
+    latitude: loc.lat, longitude: loc.lon, elevation: loc.elevation, timezone: 'Europe/Ljubljana', models: 'era5',
+    start_date: startOf(startYear),
+    end_date: older ? addDays(startOf(older.startYear), -1) : addDays(localDateKey(Date.now()), -1),
+    daily: 'temperature_2m_mean,temperature_2m_max,temperature_2m_min,precipitation_sum',
+  });
+  const res = await fetch(`https://archive-api.open-meteo.com/v1/archive?${params}`, { signal });
+  if (res.status === 429) throw new Error('Open-Meteo: dosežena je omejitev zahtevkov, poskusite pozneje');
+  if (!res.ok) throw new Error(`Open-Meteo HTTP ${res.status}`);
+  const j = await res.json();
+  if (!j.daily?.time?.length) throw new Error('Ni podatkov');
+  const q = j.daily;
+  const part = cleanDays(q.time.map((key, i) => ({
+    key, tmean: num(q.temperature_2m_mean[i]), tmax: num(q.temperature_2m_max[i]), tmin: num(q.temperature_2m_min[i]), p: num(q.precipitation_sum[i]),
+  })));
+  const map = older ? new Map([...part.map, ...older.map]) : part.map;
+  const duplicates = part.duplicates + (older?.duplicates ?? 0);
+  const invalid = part.invalid + (older?.invalid ?? 0);
+  const lastKey = lastDataKey(map);
+  if (!lastKey) throw new Error('Ni veljavnih podatkov');
+  const data = { map, lastKey, startYear, duplicates, invalid, elevation: j.elevation ?? loc.elevation, fetchedAt: Date.now() };
+  cache.set(locationId, data);
+  return data;
+}
+
+/** Meritve postaje v tekočem mesecu (samo za ločen prikaz; brez normale). */
+export async function loadStationMonth() {
+  const today = localDateKey(Date.now());
+  const [y, m] = today.split('-').map(Number);
+  const { readings } = await fetchMonthReadings(y, m);
+  const temps = readings.map((r) => r.temp).filter((v) => v != null && Number.isFinite(v));
+  if (!temps.length) return null;
+  const rain = stationDailyRain(readings);
+  const last = readings.reduce((a, r) => (r.time && (!a || r.time > a) ? r.time : a), null);
+  return {
+    tmean: temps.reduce((a, b) => a + b, 0) / temps.length,
+    tmax: Math.max(...temps), tmin: Math.min(...temps),
+    precip: [...rain.values()].reduce((a, d) => a + d.mm, 0),
+    days: rain.size, incompleteDays: [...rain.entries()].filter(([k, d]) => !d.complete && k !== today).length,
+    last,
+  };
+}
