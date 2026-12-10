@@ -4,6 +4,7 @@ import { loadEra5, loadStationMonth } from './klima-data.js';
 import * as K from './klima-stats.js';
 import { renderRecords, renderIndices } from './klima-ui-10b.js';
 import { renderTrends, renderStripes } from './klima-ui-10c.js';
+import { renderEvents, renderCalendar, renderOnThisDay } from './klima-ui-10d.js';
 import { CHART, baseChartOptions } from './chart-theme.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -186,14 +187,18 @@ function render() {
   renderId += 1;
   const own = renderId;
   const status = `<p class="agro-status">${esc(loc.label)} · ${SRC_ERA} · zadnji podatek <strong>${date(data.lastKey)}</strong> · normala ${refLabel()}</p>`;
-  if (['rekordi', 'indeksi', 'trendi', 'crte'].includes(state.tab)) {
+  if (['rekordi', 'indeksi', 'trendi', 'crte', 'valovi', 'koledar', 'natadan'].includes(state.tab)) {
     root.innerHTML = `${status}<div id="klima-panel"></div>`;
     const host = root.querySelector('#klima-panel');
     const isCurrent = () => own === renderId && host.isConnected;
     if (state.tab === 'rekordi') renderRecords(host, data, state.location, isCurrent);
     else if (state.tab === 'indeksi') renderIndices(host, data, state.location, state.period, isCurrent);
     else if (state.tab === 'trendi') renderTrends(host, data, state.location, isCurrent);
-    else renderStripes(host, data, state.location, state.period, isCurrent);
+    else if (state.tab === 'crte') renderStripes(host, data, state.location, state.period, isCurrent);
+    else {
+      const fn = { valovi: renderEvents, koledar: renderCalendar, natadan: renderOnThisDay }[state.tab];
+      fn(host, data, state.location, state.period, isCurrent);
+    }
     return;
   }
   root.innerHTML = `${status}${panelHtml()}`;

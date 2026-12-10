@@ -4,7 +4,7 @@ import { loadEra5 } from './klima-data.js';
 import * as T from './klima-trends.js';
 import { CHART, baseChartOptions } from './chart-theme.js';
 
-const FIRST = 1961;
+export const FIRST = 1961;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const num = (v, d = 1) => (v != null && Number.isFinite(v) ? v.toFixed(d).replace('.', ',') : '–');
 const sg = (v, d = 2) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${num(Math.abs(v), d)}`;
@@ -26,7 +26,7 @@ const sel = { v: 'tmean', season: 'year', from: FIRST, ma: 10 };
 let chart = null;
 
 /** Niz od 1961; ob napaki (omejitev API) ostane že naloženi, z opozorilom. */
-async function longSeries(data, locationId) {
+export async function longSeries(data, locationId) {
   try {
     return { full: await loadEra5(locationId, FIRST), warn: '' };
   } catch (err) {
