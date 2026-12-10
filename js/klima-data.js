@@ -6,7 +6,8 @@ import { KLIMA } from './klima-config.js';
 import { cleanDays, lastDataKey } from './klima-stats.js';
 import { localDateKey } from './alerts-engine.js';
 import { addDays, stationDailyRain } from './agro-water.js';
-import { fetchMonthReadings } from './sheets.js';
+import { fetchMonthReadings, fetchYearReadings } from './sheets.js';
+import { YEAR_SHEETS } from './config.js';
 
 const num = (v) => (v == null || !Number.isFinite(v) ? null : v);
 const cache = new Map(); // locationId → {startYear, data}
@@ -63,4 +64,20 @@ export async function loadStationMonth() {
     days: rain.size, incompleteDays: [...rain.entries()].filter(([k, d]) => !d.complete && k !== today).length,
     last,
   };
+}
+
+let stationPromise = null;
+/** Vse urne meritve postaje (2020–danes), en zahtevek na leto, samo v pomnilniku. */
+export function loadStationAll({ force = false } = {}) {
+  if (force) stationPromise = null;
+  stationPromise ??= (async () => {
+    const years = Object.keys(YEAR_SHEETS).map(Number).sort((a, b) => a - b);
+    const all = []; const failed = [];
+    for (const y of years) {
+      try { for (const r of await fetchYearReadings(y)) all.push(r); } catch { failed.push(y); }
+    }
+    if (!all.length) throw new Error('Meritve postaje niso dostopne');
+    return { readings: all, failed };
+  })().catch((e) => { stationPromise = null; throw e; });
+  return stationPromise;
 }

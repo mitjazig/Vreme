@@ -1,4 +1,4 @@
-# Klimatološki observatorij (faza 10A)
+# Klimatološki observatorij (fazi 10A, 10B)
 
 Stran `klima.html`: Pregled, Anomalije, Metodologija. Vse v brskalniku, podatki samo v pomnilniku.
 
@@ -25,3 +25,15 @@ Kartica »Anomalije« primerja **včerajšnji** zaključen dan postaje z istim d
 
 ## Testi
 `node tests/klima.test.mjs`
+
+## 10B: rekordi (zavihek Rekordi)
+Trije ločeni viri: postaja IKOPER43 (2020–), uradni rekordi ARSO Koper 1950–2020 (ročni prepis), ekstremi ERA5 (označeni, da niso meritve). Izenačitve so prikazane. Postaja: dnevne vrednosti ≥ 18 meritev, mesečne ≥ 95 % dni, letne vseh 12 mesecev; drsečih 24 ur iz števca padavin (luknje > 3 h se ne štejejo). Temperature morja ni.
+
+## 10B: indeksi (zavihek Indeksi)
+FD, ID, SU, TR, TXx, TNn, TX90p, TN90p, TX10p, TN10p, WSDI, CSDI, CDD, CWD, Rx1day, Rx5day, R10mm, R20mm, SDII, PRCPTOT, GSL po ETCCDI + lokalni (≥ 30, ≥ 35, tropske noči ≥ 20 °C). Samo popolna leta. Percentili: baza 1961–1990, 5-dnevno okno, kvantil Hyndman–Fan tip 8 (izbira; rezultati se lahko malo razlikujejo od Climpact). Za leta v bazi percentilnih indeksov ni (bootstrap ni implementiran). Dnevi burje in juga niso vključeni.
+
+## Popravljene napake
+- List 2021 nima naslovne vrstice: kot padavine se je bral stolpec Q (rosišče). Pravilen je W (`js/sheets.js`), enako pri izhodiščni vrednosti števca.
+- `records.html`: letni trend upošteva le popolna leta.
+
+Testi: `node tests/klima-10b.test.mjs`
