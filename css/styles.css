@@ -4912,3 +4912,12 @@ html[data-contrast="high"] .meteogram-day.is-wide {
 .klima-group th { padding-top:.8rem; color:var(--muted,#94a3b8); font-size:.78rem; text-transform:uppercase; }
 .klima-stripes { width:100%; height:auto; border-radius:.6rem; }
 .klima-actions { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
+.klima-sub { margin:.9rem 0 .35rem; font-size:.85rem; }
+.klima-scroll { overflow-x:auto; }
+.klima-scroll--tall { max-height:28rem; overflow:auto; }
+.klima-cal, .klima-heat { border-collapse:separate; border-spacing:1px; font-size:.65rem; }
+.klima-cal th, .klima-heat th { font-weight:500; color:var(--muted,#94a3b8); padding:0 .2rem; }
+.klima-cal td { min-width:.8rem; height:1.1rem; border-radius:2px; box-shadow:inset 0 0 0 1px rgba(148,163,184,.15); }
+.klima-heat { width:100%; min-width:30rem; }
+.klima-heat td { text-align:center; padding:.2rem .1rem; border-radius:2px; }
+.klima-cal td.klima-cell--none, .klima-heat td.klima-cell--none { box-shadow:none; border:1px dashed rgba(148,163,184,.3); }

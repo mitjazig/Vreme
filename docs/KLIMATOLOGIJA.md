@@ -1,4 +1,4 @@
-# Klimatološki observatorij (faze 10A–10C)
+# Klimatološki observatorij (faze 10A–10D)
 
 Stran `klima.html`: Pregled, Anomalije, Metodologija. Vse v brskalniku, podatki v pomnilniku in začasno v zavihku (glej spodaj).
 
@@ -47,3 +47,11 @@ Testi: `node tests/klima-10c.test.mjs`
 
 ## Začasna hramba ERA5
 Naloženi niz se hrani v `sessionStorage` (do zaprtja zavihka, največ isti dan), da osvežitev strani ne troši urne omejitve Open-Meteo. Gumb »Osveži« podatke naloži na novo.
+
+## 10D: valovi, suša, koledar, na ta dan
+- Vročinski val: ≥ 3 dni s povprečno dnevno temperaturo nad 25 °C (Koper) oz. 22 °C (Rakitovec; uvrstitev med hribovita območja je naša). Vir pragov: ARSO.
+- Hladni val (definicija portala): ≥ 3 dni s Tmin pod 10. percentilom koledarskega dne v izbranem referenčnem obdobju.
+- Sušno obdobje (definicija portala): ≥ 20 dni z < 1 mm.
+- Manjkajoč dan niz prekine. Koledar: dnevni odstopi/padavine za leto in preglednica leto × mesec. »Na ta dan«: ERA5 od 1961 in ločeno postaja; nezaključen dan se ne primerja; 29. 2. samo prestopna leta.
+
+Testi: `node tests/klima-10d.test.mjs`
