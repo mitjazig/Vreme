@@ -1,10 +1,11 @@
 /** Klimatološki observatorij – prikaz (faza 10A: Pregled, Anomalije, Metodologija). */
-import { KLIMA, ARSO_KOPER } from './klima-config.js';
+import { KLIMA, ARSO_KOPER, nb } from './klima-config.js';
 import { loadEra5, loadStationMonth } from './klima-data.js';
 import * as K from './klima-stats.js';
 import { renderRecords, renderIndices } from './klima-ui-10b.js';
 import { renderTrends, renderStripes } from './klima-ui-10c.js';
 import { renderEvents, renderCalendar, renderOnThisDay } from './klima-ui-10d.js';
+import { renderWind, renderCompare } from './klima-ui-10e.js';
 import { CHART, baseChartOptions } from './chart-theme.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -27,7 +28,7 @@ let renderId = 0;
 const src = (cls, label) => `<span class="agro-src agro-src--${cls}">${label}</span>`;
 const SRC_ERA = src('reanalysis', 'reanaliza ERA5');
 const SRC_CALC = src('calc', 'izračun');
-const card = (title, icon, body, sub = '') => `<section class="card agro-card"><div class="card__head"><span class="card__icon" aria-hidden="true">${icon}</span><div><h3 class="card__title">${title}</h3><p class="card__desc">${sub}</p></div></div><div class="agro-body">${body}</div></section>`;
+const card = (title, icon, body, sub = '') => `<section class="card agro-card"><div class="card__head"><span class="card__icon" aria-hidden="true">${icon}</span><div><h3 class="card__title">${title}</h3><p class="card__desc">${sub}</p></div></div><div class="agro-body">${nb(body)}</div></section>`;
 const refLabel = () => `${state.period[0]}–${state.period[1]}`;
 
 /* ——— Pregled ——— */
@@ -180,14 +181,24 @@ function panelHtml() {
 }
 function render() {
   const root = document.getElementById('klima-root');
-  if (!root || !data) return;
+  if (!root) return;
+  // veter temelji samo na meritvah postaje, zato deluje tudi brez zgodovinskega API
+  if (state.tab === 'veter') {
+    renderId += 1;
+    const own = renderId;
+    root.innerHTML = '<div id="klima-panel"></div>';
+    const host = root.firstElementChild;
+    renderWind(host, () => own === renderId && host.isConnected);
+    return;
+  }
+  if (!data) return;
   Object.values(charts).forEach((c) => c.destroy());
   charts = {};
   const loc = KLIMA.locations[state.location];
   renderId += 1;
   const own = renderId;
   const status = `<p class="agro-status">${esc(loc.label)} · ${SRC_ERA} · zadnji podatek <strong>${date(data.lastKey)}</strong> · normala ${refLabel()}</p>`;
-  if (['rekordi', 'indeksi', 'trendi', 'crte', 'valovi', 'koledar', 'natadan'].includes(state.tab)) {
+  if (['rekordi', 'indeksi', 'trendi', 'crte', 'valovi', 'koledar', 'natadan', 'veter', 'primerjave'].includes(state.tab)) {
     root.innerHTML = `${status}<div id="klima-panel"></div>`;
     const host = root.querySelector('#klima-panel');
     const isCurrent = () => own === renderId && host.isConnected;
@@ -195,6 +206,7 @@ function render() {
     else if (state.tab === 'indeksi') renderIndices(host, data, state.location, state.period, isCurrent);
     else if (state.tab === 'trendi') renderTrends(host, data, state.location, isCurrent);
     else if (state.tab === 'crte') renderStripes(host, data, state.location, state.period, isCurrent);
+    else if (state.tab === 'primerjave') renderCompare(host, data);
     else {
       const fn = { valovi: renderEvents, koledar: renderCalendar, natadan: renderOnThisDay }[state.tab];
       fn(host, data, state.location, state.period, isCurrent);
@@ -215,11 +227,11 @@ async function load({ force = false } = {}) {
     const d = await loadEra5(state.location, Math.min(state.period[0], KLIMA.defaultPeriod[0]), { signal: own.signal, force });
     if (own.signal.aborted) return;
     data = d;
-    render();
+    if (state.tab !== 'veter') render();
   } catch (err) {
     if (own.signal.aborted) return;
     data = null;
-    root.innerHTML = `<p class="verif-msg">Zgodovinskih podatkov ni mogoče naložiti (${esc(err.message)}). Ostali deli portala delujejo.</p>`;
+    if (state.tab !== 'veter') root.innerHTML = `<p class="verif-msg">Zgodovinskih podatkov ni mogoče naložiti (${esc(err.message)}). Ostali deli portala delujejo.</p>`;
   }
 }
 
@@ -274,7 +286,8 @@ export function initKlima() {
   document.querySelectorAll('[data-klima-tab]').forEach((btn) => btn.addEventListener('click', () => {
     state.tab = btn.dataset.klimaTab;
     document.querySelectorAll('[data-klima-tab]').forEach((x) => x.setAttribute('aria-selected', String(x === btn)));
-    render();
+    if (!data && state.tab !== 'veter') load();
+    else render();
   }));
   document.getElementById('btn-reload')?.addEventListener('click', () => load({ force: true }));
   station = undefined;

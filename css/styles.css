@@ -4921,3 +4921,15 @@ html[data-contrast="high"] .meteogram-day.is-wide {
 .klima-heat { width:100%; min-width:30rem; }
 .klima-heat td { text-align:center; padding:.2rem .1rem; border-radius:2px; }
 .klima-cal td.klima-cell--none, .klima-heat td.klima-cell--none { box-shadow:none; border:1px dashed rgba(148,163,184,.3); }
+.klima-rose { display:block; width:100%; max-width:22rem; margin:0 auto; }
+.klima-legend { display:flex; flex-wrap:wrap; gap:.7rem; justify-content:center; font-size:.75rem; }
+.klima-key i { display:inline-block; width:.7rem; height:.7rem; border-radius:2px; margin-right:.3rem; }
+/* Berljivost observatorija */
+.page-klima { --muted:#8fa3bc; }
+.page-klima .agro-body { padding-top:.6rem; }
+.page-klima .agro-tbl { font-variant-numeric:tabular-nums; }
+.page-klima .agro-tbl th, .page-klima .agro-tbl td { vertical-align:top; }
+@media (max-width:480px) {
+  .page-klima .agro-tbl { font-size:.8rem; }
+  .page-klima .agro-tbl th, .page-klima .agro-tbl td { padding:.3rem .22rem; }
+}

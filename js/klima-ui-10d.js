@@ -1,5 +1,5 @@
 /** Zavihki »Valovi in suša«, »Koledar« in »Na ta dan« (10D). */
-import { KLIMA } from './klima-config.js';
+import { KLIMA, nb } from './klima-config.js';
 import { loadStationAll } from './klima-data.js';
 import * as E from './klima-events.js';
 import * as K from './klima-stats.js';
@@ -18,7 +18,7 @@ const date = (k) => { const [y, m, d] = k.split('-').map(Number); return `${d}. 
 const MONTHS = ['januar', 'februar', 'marec', 'april', 'maj', 'junij', 'julij', 'avgust', 'september', 'oktober', 'november', 'december'];
 const src = (cls, text) => `<span class="agro-src agro-src--${cls}">${text}</span>`;
 const SRC = `${src('reanalysis', 'reanaliza ERA5')} ${src('calc', 'izračun')}`;
-const card = (title, icon, body, sub = '') => `<section class="card agro-card"><div class="card__head"><span class="card__icon" aria-hidden="true">${icon}</span><div><h3 class="card__title">${title}</h3><p class="card__desc">${sub}</p></div></div><div class="agro-body">${body}</div></section>`;
+const card = (title, icon, body, sub = '') => `<section class="card agro-card"><div class="card__head"><span class="card__icon" aria-hidden="true">${icon}</span><div><h3 class="card__title">${title}</h3><p class="card__desc">${sub}</p></div></div><div class="agro-body">${nb(body)}</div></section>`;
 const table = (head, rows) => `<table class="agro-tbl agro-tbl--wide"><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 
 /* ——— Valovi in suša ——— */
