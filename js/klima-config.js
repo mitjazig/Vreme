@@ -36,3 +36,8 @@ export const ARSO_KOPER = {
     { id: 'frost', label: 'Hladni dnevi (Tmin < 0 °C)', unit: 'dni', months: [4, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0.1, 2], year: 10 },
   ],
 };
+
+/** Nedeljivi presledki med številom in enoto ter v datumih, da se v ozkih preglednicah ne prelomijo. */
+export const nb = (html) => String(html)
+  .replace(/(\d) (°C|mm|%|dni|m\/s|km\/h|hPa)/g, '$1 $2')
+  .replace(/(\d{1,2}\.) (\d{1,2}\.) (\d{4})/g, '$1 $2 $3');

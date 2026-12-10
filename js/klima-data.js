@@ -103,3 +103,36 @@ export function loadStationAll({ force = false } = {}) {
   })().catch((e) => { stationPromise = null; throw e; });
   return stationPromise;
 }
+
+/** Kraji po mrežnih celicah ERA5; znotraj celice reanaliza krajev ne loči. */
+export const CELLS = [
+  { id: 'obala', label: 'Obalna celica', places: 'Koper, Izola, Piran, Portorož, Ankaran', lat: 45.543, lon: 13.7135 },
+  { id: 'kras', label: 'Kraška celica', places: 'Črni Kal, Rakitovec, Kozina, Slavnik', lat: 45.469639, lon: 13.971358 },
+];
+
+let cellsCache = null;
+/** Obe celici v enem zahtevku, brez višinske prilagoditve (`elevation=nan`). */
+export async function loadCells(fromYear, toYear) {
+  const key = `${fromYear}-${toYear}`;
+  if (cellsCache?.key === key) return cellsCache.cells;
+  const params = new URLSearchParams({
+    latitude: CELLS.map((c) => c.lat).join(','), longitude: CELLS.map((c) => c.lon).join(','),
+    elevation: CELLS.map(() => 'nan').join(','), timezone: 'Europe/Ljubljana', models: 'era5',
+    start_date: `${fromYear}-01-01`, end_date: `${toYear}-12-31`,
+    daily: 'temperature_2m_mean,temperature_2m_max,temperature_2m_min,precipitation_sum',
+  });
+  const res = await fetch(`https://archive-api.open-meteo.com/v1/archive?${params}`);
+  if (res.status === 429) throw new Error('Open-Meteo: dosežena je omejitev zahtevkov, poskusite pozneje');
+  if (!res.ok) throw new Error(`Open-Meteo HTTP ${res.status}`);
+  const j = await res.json();
+  if (!Array.isArray(j) || j.length !== CELLS.length) throw new Error('Nepričakovan odgovor');
+  const cells = CELLS.map((c, n) => {
+    const q = j[n].daily;
+    const { map } = cleanDays(q.time.map((k, i) => ({
+      key: k, tmean: num(q.temperature_2m_mean[i]), tmax: num(q.temperature_2m_max[i]), tmin: num(q.temperature_2m_min[i]), p: num(q.precipitation_sum[i]),
+    })));
+    return { ...c, elevation: j[n].elevation, map };
+  });
+  cellsCache = { key, cells };
+  return cells;
+}

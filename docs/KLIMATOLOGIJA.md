@@ -1,4 +1,4 @@
-# Klimatološki observatorij (faze 10A–10D)
+# Klimatološki observatorij (faze 10A–10E)
 
 Stran `klima.html`: Pregled, Anomalije, Metodologija. Vse v brskalniku, podatki v pomnilniku in začasno v zavihku (glej spodaj).
 
@@ -55,3 +55,11 @@ Naloženi niz se hrani v `sessionStorage` (do zaprtja zavihka, največ isti dan)
 - Manjkajoč dan niz prekine. Koledar: dnevni odstopi/padavine za leto in preglednica leto × mesec. »Na ta dan«: ERA5 od 1961 in ločeno postaja; nezaključen dan se ne primerja; 29. 2. samo prestopna leta.
 
 Testi: `node tests/klima-10d.test.mjs`
+
+## 10E: veter in primerjave
+- Veter samo iz meritev postaje (2020–): vetrovna roža (16 smeri), brezvetrje < 0,5 m/s, vektorsko povprečje smeri in stalnost. Dnevi z burjo/jugom (definicija portala): sunek ≥ 10 m/s iz 0–80° oz. 100–200°; samo dnevi z ≥ 18 meritvami.
+- Primerjava dveh let iz ERA5; če eno ni zaključeno, se obe primerjata do istega datuma.
+- Primerjava obalne in kraške celice ERA5 (zadnjih 10 polnih let, `elevation=nan`), naloži se le na zahtevo. Kraji znotraj iste celice se ne ločijo.
+- Morje: ni klimatologije (ni dovolj dolgega niza v uporabljenem viru).
+
+Testi: `node tests/klima-10e.test.mjs`

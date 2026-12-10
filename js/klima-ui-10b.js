@@ -1,5 +1,5 @@
 /** Zavihka »Rekordi« in »Indeksi« klimatološkega observatorija (10B). */
-import { KLIMA, ARSO_KOPER } from './klima-config.js';
+import { KLIMA, ARSO_KOPER, nb } from './klima-config.js';
 import { loadEra5, loadStationAll } from './klima-data.js';
 import * as I from './klima-indices.js';
 import * as R from './klima-records.js';
@@ -17,7 +17,7 @@ const label = (k) => {
 };
 const dates = (keys) => `${keys.slice(0, 3).map(label).join(', ')}${keys.length > 3 ? ` in še ${keys.length - 3}` : ''}${keys.length > 1 ? ' (izenačeno)' : ''}`;
 const src = (cls, text) => `<span class="agro-src agro-src--${cls}">${text}</span>`;
-const card = (title, icon, body, sub = '') => `<section class="card agro-card"><div class="card__head"><span class="card__icon" aria-hidden="true">${icon}</span><div><h3 class="card__title">${title}</h3><p class="card__desc">${sub}</p></div></div><div class="agro-body">${body}</div></section>`;
+const card = (title, icon, body, sub = '') => `<section class="card agro-card"><div class="card__head"><span class="card__icon" aria-hidden="true">${icon}</span><div><h3 class="card__title">${title}</h3><p class="card__desc">${sub}</p></div></div><div class="agro-body">${nb(body)}</div></section>`;
 const table = (rows) => `<table class="agro-tbl agro-tbl--wide"><thead><tr><th>Rekord</th><th>Vrednost</th><th>Kdaj</th></tr></thead><tbody>${rows.map(([a, b, c]) => `<tr><th scope="row">${a}</th><td><strong>${b}</strong></td><td>${c}</td></tr>`).join('')}</tbody></table>`;
 
 const row = (title, e, unit, d = 1) => [title, e ? `${num(e.value, d)} ${unit}` : '–', e ? dates(e.keys) : 'premalo podatkov'];

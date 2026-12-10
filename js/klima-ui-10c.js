@@ -1,5 +1,5 @@
 /** Zavihka »Trendi« in »Podnebne črte« (10C). */
-import { KLIMA } from './klima-config.js';
+import { KLIMA, nb } from './klima-config.js';
 import { loadEra5 } from './klima-data.js';
 import * as T from './klima-trends.js';
 import { CHART, baseChartOptions } from './chart-theme.js';
@@ -10,7 +10,7 @@ const num = (v, d = 1) => (v != null && Number.isFinite(v) ? v.toFixed(d).replac
 const sg = (v, d = 2) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${num(Math.abs(v), d)}`;
 const src = (cls, text) => `<span class="agro-src agro-src--${cls}">${text}</span>`;
 const SRC = `${src('reanalysis', 'reanaliza ERA5')} ${src('calc', 'izračun')}`;
-const card = (title, icon, body, sub = '') => `<section class="card agro-card"><div class="card__head"><span class="card__icon" aria-hidden="true">${icon}</span><div><h3 class="card__title">${title}</h3><p class="card__desc">${sub}</p></div></div><div class="agro-body">${body}</div></section>`;
+const card = (title, icon, body, sub = '') => `<section class="card agro-card"><div class="card__head"><span class="card__icon" aria-hidden="true">${icon}</span><div><h3 class="card__title">${title}</h3><p class="card__desc">${sub}</p></div></div><div class="agro-body">${nb(body)}</div></section>`;
 
 const VARS = [
   { id: 'tmean', label: 'Povprečna temperatura', unit: '°C', dec: 2 },
