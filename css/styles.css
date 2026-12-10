@@ -4933,3 +4933,10 @@ html[data-contrast="high"] .meteogram-day.is-wide {
   .page-klima .agro-tbl { font-size:.8rem; }
   .page-klima .agro-tbl th, .page-klima .agro-tbl td { padding:.3rem .22rem; }
 }
+/* Tisk klimatološkega poročila: natisne se samo kartica povzetka */
+@media print {
+  body.page-klima:has(#klima-report) * { visibility:hidden; }
+  body.page-klima #klima-report, body.page-klima #klima-report * { visibility:visible; color:#000 !important; }
+  body.page-klima #klima-report { position:absolute; left:0; top:0; width:100%; background:#fff !important; border:0; box-shadow:none; backdrop-filter:none; }
+}
+#klima-home { padding:0 1rem 1rem; }

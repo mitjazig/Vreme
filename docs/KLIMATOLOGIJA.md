@@ -1,4 +1,4 @@
-# Klimatološki observatorij (faze 10A–10E)
+# Klimatološki observatorij (faze 10A–10F)
 
 Stran `klima.html`: Pregled, Anomalije, Metodologija. Vse v brskalniku, podatki v pomnilniku in začasno v zavihku (glej spodaj).
 
@@ -63,3 +63,10 @@ Testi: `node tests/klima-10d.test.mjs`
 - Morje: ni klimatologije (ni dovolj dolgega niza v uporabljenem viru).
 
 Testi: `node tests/klima-10e.test.mjs`
+
+## 10F: povzetek, izvoz, domača stran
+- Povzetek za mesec ali leto sestavi `js/klima-brief.js` po pravilih (brez AI); nepopolno obdobje je navedeno, manjkajoči podatki niso ničla. Mesto med leti se omeni le v prvih petih in pri vsaj 20 primerljivih letih.
+- Izvoz: CSV (podpičje, decimalna vejica), JSON, PNG povzetek; vsi z virom, licenco, lokacijo in obdobji. Tisk: natisne se samo poročilo.
+- Domača stran: kartica »Podnebni pregled« ne kliče API sama; uporabi začasno shranjene podatke ali jih naloži na klik.
+
+Testi: `node tests/klima-10f.test.mjs`
