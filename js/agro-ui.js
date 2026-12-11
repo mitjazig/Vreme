@@ -11,6 +11,7 @@ import { frostNights, frostAlertSeason } from './agro-frost.js';
 import { whenText } from './alerts-engine.js';
 import { CHART, baseChartOptions } from './chart-theme.js';
 import { oliveHtml } from './agro-olive-ui.js';
+import { mountVine } from './agro-vine-ui.js';
 
 const TZ = 'Europe/Ljubljana';
 const HOUR = 3600_000;
@@ -379,12 +380,15 @@ function render() {
     <div data-agro-panel="pregled">${overviewHtml(view, data)}</div>
     <div data-agro-panel="tla" hidden>${soilWaterHtml(view, data)}</div>
     <div data-agro-panel="oljka" hidden>${oliveHtml(data)}</div>
+    <div data-agro-panel="vinograd" hidden></div>
     <div data-agro-panel="statistika" hidden><p class="forecast-loading">Nalagam podatke od 1990…</p></div>`;
   const show = (name) => {
     root.querySelectorAll('[data-agro-panel]').forEach((p) => { p.hidden = p.dataset.agroPanel !== name; });
     document.querySelectorAll('[data-agro-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.agroTab === name)));
     if (name === 'tla') { waterChart(); soilChart(); }
     if (name === 'statistika') loadStats();
+    const vine = root.querySelector('[data-agro-panel="vinograd"]');
+    if (name === 'vinograd' && !vine.hasChildNodes()) mountVine(vine, data);
   };
   document.querySelectorAll('[data-agro-tab]').forEach((b) => { b.onclick = () => show(b.dataset.agroTab); });
   root.querySelector('#agro-base')?.addEventListener('change', (e) => { gddBase = Number(e.target.value); const keep = document.querySelector('[data-agro-tab][aria-selected="true"]')?.dataset.agroTab ?? 'pregled'; render(); show(keep); });

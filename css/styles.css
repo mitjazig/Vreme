@@ -4956,3 +4956,50 @@ html[data-contrast="high"] .meteogram-day.is-wide {
 .vf-link { background:none; border:0; padding:0; min-height:32px; color:var(--accent); font:inherit; text-align:left; white-space:normal; cursor:pointer; }
 .vf-overview th:first-child { white-space:normal; }
 .vf-method { margin-top:1rem; }
+
+/* Vremenska opozorila (stran Napoved) */
+.wx-updated { display:flex; justify-content:space-between; flex-wrap:wrap; gap:.3rem .8rem; margin:0 0 .7rem; font-size:.75rem; color:var(--muted); }
+.wx-updated span:last-child { color:var(--accent); }
+.wx-official, .wx-event, .wx-unc { border-radius:12px; padding:.8rem .9rem; background:rgba(148,163,184,.08); }
+.wx-official { font-size:.8rem; line-height:1.5; color:var(--muted); }
+.wx-official p { margin:.3rem 0 0; }
+.wx-official__title { margin:0; font-size:.88rem; color:var(--text); }
+.wx-official__links { display:flex; flex-wrap:wrap; gap:0 1.2rem; }
+.wx-official__links a { color:var(--accent); display:inline-flex; align-items:center; min-height:32px; }
+.wx-h { display:flex; justify-content:space-between; flex-wrap:wrap; gap:.3rem; margin:1.1rem 0 .55rem; font-size:.88rem; }
+.wx-h span { font-weight:400; font-size:.8rem; color:var(--muted); }
+.wx-events { display:grid; gap:.6rem; }
+.wx-event__head { display:flex; gap:.65rem; align-items:center; }
+.wx-event__icon { font-size:1.35rem; }
+.wx-event__title { margin:0; font-size:.95rem; }
+.wx-event__level { margin:.1rem 0 0; font-size:.75rem; color:var(--lc); }
+.wx-event__facts { display:grid; grid-template-columns:1fr 1fr; gap:.8rem; margin:.7rem 0; }
+.wx-event__facts > div { display:flex; flex-direction:column; align-items:flex-start; gap:.2rem; }
+.wx-lbl, .wx-peak { font-size:.77rem; color:var(--muted); }
+.wx-big { font-size:1.5rem; line-height:1.2; }
+.wx-event__advice { margin:0; padding-top:.65rem; border-top:1px solid rgba(148,163,184,.18); font-size:.82rem; line-height:1.5; }
+.wx-more > summary { cursor:pointer; min-height:36px; display:flex; align-items:center; font-size:.77rem; color:var(--accent); }
+.wx-more .alert-detail__grid { border:0; padding:.3rem 0 0; }
+.wx-tl__days { position:relative; height:1.4rem; font-size:.78rem; color:var(--muted); }
+.wx-tl__days span { position:absolute; padding-left:.15rem; white-space:nowrap; }
+.wx-tl__row { margin-top:.35rem; }
+.wx-tl__track { position:relative; height:14px; border-radius:7px; background:rgba(148,163,184,.16); }
+.wx-tl__line { position:absolute; top:-6px; bottom:-6px; border-left:1px dashed rgba(148,163,184,.45); }
+.wx-tl__seg { position:absolute; top:0; bottom:0; border-radius:7px; background:var(--lc); }
+.wx-tl__lbl { margin:.45rem 0 0; font-size:.82rem; }
+.wx-tl__lbl span { color:var(--muted); margin-left:.3rem; }
+.wx-unc { margin-top:1rem; background:rgba(167,139,250,.1); font-size:.82rem; }
+.wx-unc p { margin:.3rem 0 0; }
+.wx-unc__title { margin:0; font-size:.85rem; }
+.wx-unc__what { color:#c4b5fd; }
+.wx-unc__when { color:var(--muted); }
+.wx-long { border-top:1px solid rgba(148,163,184,.18); padding-top:.9rem; color:var(--text); font-size:.88rem; }
+#warn-card .alerts-detail { padding:.7rem .9rem 0; }
+#warn-card .wx-long { margin-left:.9rem; margin-right:.9rem; }
+#warn-card .warn-list { padding-left:.9rem; padding-right:.9rem; padding-bottom:.9rem; }
+.vine-check { display:flex; align-items:center; gap:.5rem; min-height:44px; font-size:.85rem; cursor:pointer; }
+.vine-check input { width:1.15rem; height:1.15rem; accent-color:var(--accent); }
+@media (max-width:480px) {
+  [data-agro-panel="vinograd"] .agro-tbl { font-size:.8rem; }
+  [data-agro-panel="vinograd"] .agro-tbl th, [data-agro-panel="vinograd"] .agro-tbl td { padding:.3rem .22rem; }
+}

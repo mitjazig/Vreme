@@ -50,3 +50,12 @@ Stran `agro.html` (Pregled, Tla in voda). Vse v odjemalcu, podatki samo v pomnil
 - **Okna za opravila:** pravila portala v `js/agro-olive.js` (`TASKS`), 7.–18. ura, vsaj 3 ure.
 - Niso vključene glivične bolezni (ni podatkov o omočenosti listov) in razmere med cvetenjem.
 - Datoteke: `js/agro-olive.js`, `js/agro-olive-ui.js`, `tests/agro-olive.test.mjs`.
+
+## 9C-2: vinogradništvo (zavihek Vinogradništvo)
+- **Toplota:** Winkler (1. 4.–31. 10., baza 10 °C; razredi I–V po mejah 1389/1667/1944/2222 °C·dan, preračun iz °F; samo po koncu sezone in ob ≥ 95 % dni). Huglin (1. 4.–30. 9., k = 1,04), brez razreda.
+- **Pozeba:** samo ko uporabnik označi, da je trta brstela; ≤ 0 °C nevarnost, ≤ 2 °C blizu (pravilo portala).
+- **Peronospora:** 48 h z ≥ 10 mm in T ≥ 10 °C; poganjke ≥ 10 cm potrdi uporabnik.
+- **Oidij:** dnevi s ≥ 6 zaporednimi urami 21–30 °C (14 dni); ne celoten Gubler–Thomas.
+- **Botritis:** ure 15–20 °C z dežjem ali RH ≥ 90 % (nadomestek za omočenost), brez stopnje tveganja.
+- Bolezni samo april–oktober; dodaten urni zahtevek šele ob odprtju zavihka. Brez diagnoz in nasvetov za škropljenje.
+- Datoteke: `js/agro-vine.js`, `js/agro-vine-ui.js`, `tests/agro-vine.test.mjs`.
