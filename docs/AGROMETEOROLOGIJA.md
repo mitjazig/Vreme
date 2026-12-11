@@ -42,3 +42,11 @@ Stran `agro.html` (Pregled, Tla in voda). Vse v odjemalcu, podatki samo v pomnil
 - Tip ohlajanja: sevalno (oblačnost ≤ 40 % in veter ≤ 10 km/h), vetrovno (veter > 10 km/h in T ≤ 0 °C), sicer nedoločeno.
 - Pragov po kulturah ni (brez citiranega vira).
 - Datoteke: `js/agro-frost.js`, `tests/agro-frost.test.mjs`.
+
+## 9C-1: oljkarstvo (zavihek Oljkarstvo)
+- **Pozeba:** najnižja nočna T (3 noči, kot Pregled noči) proti orientacijskim mejam: rast −2, mlada drevesa −7, mirovanje −13 °C (starejši slovenski viri, dlib.si). »Blizu« = do 2 °C nad mejo (izbira portala).
+- **Voda in vročina:** obstoječa vodna bilanca, ETc za oljko, vroči dnevi.
+- **Oljčna muha:** ure 16–35 °C in dnevi ≥ 32 °C (UC IPM). Samo vremenske razmere, brez napovedi napada in brez nasvetov za škropljenje.
+- **Okna za opravila:** pravila portala v `js/agro-olive.js` (`TASKS`), 7.–18. ura, vsaj 3 ure.
+- Niso vključene glivične bolezni (ni podatkov o omočenosti listov) in razmere med cvetenjem.
+- Datoteke: `js/agro-olive.js`, `js/agro-olive-ui.js`, `tests/agro-olive.test.mjs`.
