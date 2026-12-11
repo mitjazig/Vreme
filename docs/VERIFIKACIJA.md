@@ -1,6 +1,6 @@
 # Verifikacija vremenskih modelov
 
-Faze: **A – arhiviranje napovedi (narejeno)**, **B – metrike in testi (narejeno)**, C – dashboard in povzetek.
+Faze: **A – arhiviranje napovedi (narejeno)**, **B – metrike in testi (narejeno)**, **C – dashboard in povzetek (narejeno)**.
 
 ## Arhiv napovedi (faza A)
 
@@ -55,5 +55,16 @@ Modeli: `ecmwf_ifs025`, `icon_seamless` (ICON-D2, ICON-EU, ICON), `gfs_seamless`
 - **Smer vetra:** napaka vseh modelov okoli 95° (kot naključna), le četrtina ur ima veter ≥ 1 m/s. Lestvice zaradi nizke pokritosti ni.
 - **Veter:** senzor je v zavetrju, modeli ga sistematično precenjujejo.
 
+## Dashboard (faza C)
+
+`verifikacija.html` (povezava na domači strani pod »Podrobna statistika modelov«). Izbira parametra, obdobja (7/30/90/365 dni, vse od 1. 3. 2024), horizonta in vira (Previous Runs ali lasten arhiv). Prikaz: povzetek, lestvica z razlago, preglednica, grafi (napoved in meritev, napaka skozi čas, bias po uri dneva oziroma mesecu), dnevni maksimumi/minimumi, natančnost po horizontih, pregled vseh parametrov.
+
+- `js/verif-data.js` nalaga po koledarskih letih in samo potrebne spremenljivke; vse ostane v pomnilniku. Iz lastnega arhiva največ 200 posnetkov (približno 100 dni).
+- `js/verif-summary.js` – povzetek in razlaga izključno iz izračunanih rezultatov.
+- Meritve se usklajujejo po UTC (`timeUtc` v `js/sheets.js`).
+
+## Priprava na lastno napoved
+`analyze()` vrne za vsak model, parameter in horizont `n`, `bias`, `mae` ter pare napoved–meritev; iz tega se lahko pozneje izračunajo uteži in popravek biasa (tudi sezonski, z izbiro obdobja). Produkcijska napoved se ne spreminja.
+
 ## Testi
-`node tests/verif-archive.test.mjs` · `node tests/verif-metrics.test.mjs`
+`node tests/verif-archive.test.mjs` · `node tests/verif-metrics.test.mjs` · `node tests/verif-summary.test.mjs`

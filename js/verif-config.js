@@ -46,3 +46,26 @@ export const LIMITS = {
   /** dan velja, če ima vsaj ta delež ur */
   dayCoverage: 0.8,
 };
+
+/** Viri podatkov strani verifikacije. */
+export const DATA = {
+  lat: 45.469639, // IKOPER43, kot v js/forecast.js
+  lon: 13.971358,
+  /** prvi dan, za katerega ima Previous Runs vse tri modele */
+  firstDay: '2024-03-01',
+  archiveBase: 'https://raw.githubusercontent.com/mitjazig/Vreme/forecast-archive/',
+  maxSnapshots: 200,
+  models: [
+    { id: 'ecmwf_ifs025', name: 'ECMWF', color: '#a78bfa' },
+    { id: 'icon_seamless', name: 'ICON', color: '#34d399' },
+    { id: 'gfs_seamless', name: 'GFS', color: '#38bdf8' },
+  ],
+};
+
+export const PERIODS = [
+  { id: '7', days: 7, label: '7 dni', text: 'V zadnjih 7 dneh' },
+  { id: '30', days: 30, label: '30 dni', text: 'V zadnjih 30 dneh' },
+  { id: '90', days: 90, label: '90 dni', text: 'V zadnjih 90 dneh' },
+  { id: '365', days: 365, label: '365 dni', text: 'V zadnjih 365 dneh' },
+  { id: 'all', days: null, label: 'Vse', text: 'V celotnem obdobju od marca 2024' },
+];
