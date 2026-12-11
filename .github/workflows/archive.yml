@@ -1,0 +1,33 @@
+# Arhiviranje napovedi modelov za verifikacijo (glej docs/VERIFIKACIJA.md)
+name: Arhiviraj napovedi
+
+on:
+  schedule:
+    # UTC; po tem, ko sta na voljo zagona 00Z in 12Z
+    - cron: '23 8 * * *'
+    - cron: '23 20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: forecast-archive
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Shrani napoved
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          bash scripts/archive-publish.sh
