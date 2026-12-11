@@ -295,8 +295,13 @@ function normalizeReading(row) {
     if (raw) time = new Date(raw);
   }
 
+  // pravi trenutek (UTC), neodvisen od časovnega pasu brskalnika
+  const utcRaw = pick(row, 'Obstimeutc') ?? row.B;
+  const timeUtc = typeof utcRaw === 'string' && utcRaw.endsWith('Z') ? new Date(utcRaw) : null;
+
   return {
     time,
+    timeUtc,
     // Named cols first, then col-ID fallbacks (O=Temp, M=Humidity, L=Winddir, S=Windspeed,
     // T=Windgust, U=Pressure, V=Preciprate, W=Preciptotal, K=UV, G=Solar, Q=Dewpt)
     temp:        num(pick(row, 'Temp')          ?? row.O),
