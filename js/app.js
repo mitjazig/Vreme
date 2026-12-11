@@ -1,6 +1,6 @@
 import { REFRESH_MS, APP_VERSION, YEAR_SHEETS } from './config.js';
 import { initWindRose } from './wind-rose.js';
-import { sunriseSunset, moonPhase } from './astro.js';
+import { sunriseSunset, moonPhase, localMinutes } from './astro.js';
 import { moonDayType, getSowingCalendar } from './agro.js';
 import { getDayFacts } from './fun-facts.js';
 import { setupInstallUI } from './install-ui.js';
@@ -838,7 +838,7 @@ function renderSunStrip() {
   });
 
   // Pozicija Sonca na 24h časovnici (0–100%)
-  const minOfDay = now.getHours() * 60 + now.getMinutes();
+  const minOfDay = localMinutes(now);
   const sunPct   = (minOfDay / (24 * 60)) * 100;
 
   // Širina dnevnega okna
@@ -855,9 +855,9 @@ function renderSunStrip() {
 
   // Lunin vpliv na plimo
   const tideTag = moon.tideEffect === 'spring'
-    ? '<span class="moon-tide moon-tide--spring">☊ Pomladna plima</span>'
+    ? '<span class="moon-tide moon-tide--spring">☊ Živa plima</span>'
     : moon.tideEffect === 'neap'
-    ? '<span class="moon-tide moon-tide--neap">☋ Mrtvina</span>'
+    ? '<span class="moon-tide moon-tide--neap">☋ Mrtva plima</span>'
     : '';
 
   // Dnevi do naslednje polne lune / mlaja
@@ -892,7 +892,8 @@ function renderSunStrip() {
       <span class="moon-pill__illum">${moon.illum}%</span>
       <span class="moon-pill__next">${nextEvent}</span>
       ${tideTag}
-    </div>`;
+    </div>
+    <a class="inline-link sun-strip__more" href="./nebo.html">Sonce, Luna in nebo →</a>`;
 }
 
 function renderHero(latest, summary, readings) {

@@ -332,9 +332,9 @@ function renderMoonPill() {
   });
 
   const effect = m.tideEffect === 'spring'
-    ? '<span class="moon-tide moon-tide--spring">☊ Pomladna plima</span>'
+    ? '<span class="moon-tide moon-tide--spring">☊ Živa plima</span>'
     : m.tideEffect === 'neap'
-    ? '<span class="moon-tide moon-tide--neap">☋ Mrtvina</span>'
+    ? '<span class="moon-tide moon-tide--neap">☋ Mrtva plima</span>'
     : '';
 
   const nextEvent = m.daysToFull <= m.daysToNew

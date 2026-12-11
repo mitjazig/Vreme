@@ -1,90 +1,52 @@
 /**
- * astro.js – Astronomski izračuni brez API-ja
+ * astro.js – Vmesnik za Sonce in Luno, ki ga uporablja preostala aplikacija.
  * Postaja: IKOPER43 · Rakitovec, Slovenija
  *
- * Sončni vzhod/zahod: NOAA algoritem (Meeus, Astronomical Algorithms)
- * Lunine faze: sinodični period s kalibriranim referenčnim datumom
+ * Izračuni so efemeride iz sky-sun.js / sky-moon.js (Astronomy Engine).
  */
+import { zonedMs, localDateKey, DAY } from './sky-core.js';
+import { sunDay } from './sky-sun.js';
+import { moonState, nextPhaseTime, SYNODIC } from './sky-moon.js';
 
 export const STATION_LAT = 45.469639;  // IKOPER43 °N (WU)
 export const STATION_LON = 13.971358;  // IKOPER43 °E (WU)
 
-const DEG = Math.PI / 180;
-const RAD = 180 / Math.PI;
-
-// ——— Interni pomočniki ———————————————————————————————————
-
-function julianDate(ms) {
-  return ms / 86_400_000 + 2_440_587.5;
-}
-
 // ——— SONCE ——————————————————————————————————————————————
 
 /**
- * Izračuna sončni vzhod, zahod, poldne in dolžino dneva
+ * Sončni vzhod, zahod, poldne in dolžina dneva
  * @param {Date}   date  – datum (čas se ignorira)
  * @param {number} lat   – geografska širina v °N
  * @param {number} lon   – geografska dolžina v °E
- * @returns {{ sunrise: Date, sunset: Date, noon: Date, dayMinutes: number } | null}
+ * @returns {{ sunrise: Date, sunset: Date, noon: Date, dayMinutes: number,
+ *   riseMin: number, setMin: number, noonMin: number } | null}
+ *   *Min so minute od lokalne polnoči (Europe/Ljubljana).
  */
 export function sunriseSunset(date, lat = STATION_LAT, lon = STATION_LON) {
-  const dayStart = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
-  const JD = julianDate(dayStart);
-  const T  = (JD - 2_451_545.0) / 36_525; // julijansko stoletje
-
-  // Geometrijska srednja dolžina in anomalija Sonca
-  const L0  = ((280.46646 + T * (36_000.76983 + T * 0.0003032)) % 360 + 360) % 360;
-  const M   = 357.52911 + T * (35_999.05029 - 0.0001537 * T);
-  const Mr  = M * DEG;
-
-  // Enačba centra
-  const C = Math.sin(Mr)     * (1.914602 - T * (0.004817 + 0.000014 * T))
-          + Math.sin(2 * Mr) * (0.019993 - 0.000101 * T)
-          + Math.sin(3 * Mr) * 0.000289;
-
-  // Navidezna dolžina Sonca
-  const omega  = 125.04 - 1_934.136 * T;
-  const lambda = (L0 + C) - 0.00569 - 0.00478 * Math.sin(omega * DEG);
-
-  // Naklon ekliptike in deklinacija
-  const eps0 = 23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - T * 0.001813))) / 60) / 60;
-  const eps  = eps0 + 0.00256 * Math.cos(omega * DEG);
-  const decl = Math.asin(Math.sin(eps * DEG) * Math.sin(lambda * DEG)) * RAD;
-
-  // Enačba časa (minute)
-  const ey   = Math.tan((eps / 2) * DEG) ** 2;
-  const L0r  = L0 * DEG;
-  const e    = 0.016_708_634;
-  const eqT  = 4 * RAD * (
-    ey * Math.sin(2 * L0r)
-    - 2 * e * Math.sin(Mr)
-    + 4 * e * ey * Math.sin(Mr) * Math.cos(2 * L0r)
-    - 0.5 * ey ** 2 * Math.sin(4 * L0r)
-    - 1.25 * e ** 2 * Math.sin(2 * Mr)
-  );
-
-  // Kotni kot vzhoda (90.833° = polmer diska + atmosferska refrakcija)
-  const cosHa = (Math.cos(90.833 * DEG) - Math.sin(lat * DEG) * Math.sin(decl * DEG))
-              / (Math.cos(lat * DEG) * Math.cos(decl * DEG));
-
-  if (cosHa > 1 || cosHa < -1) return null; // polarni dan ali noč
-
-  const ha = Math.acos(cosHa) * RAD;
-
-  // Časi v minutah od UTC polnoči
-  const noonMin = 720 - 4 * lon - eqT;
-  const riseMin = noonMin - 4 * ha;
-  const setMin  = noonMin + 4 * ha;
-
+  const p = (v) => String(v).padStart(2, '0');
+  const key = `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}`;
+  const s = sunDay({ lat, lon }, key);
+  if (!s.rise || !s.set) return null; // polarni dan ali noč
+  // zaokroženo na najbližjo minuto, da se prikazi na vseh straneh ujemajo
+  const round = (d) => new Date(Math.round(d.getTime() / 60_000) * 60_000);
+  const [sunrise, sunset, noon] = [s.rise, s.set, s.noon].map(round);
   return {
-    sunrise:    new Date(dayStart + riseMin * 60_000),
-    sunset:     new Date(dayStart + setMin  * 60_000),
-    noon:       new Date(dayStart + noonMin * 60_000),
-    dayMinutes: Math.round(setMin - riseMin),
-    riseMin,
-    setMin,
-    noonMin,
+    sunrise,
+    sunset,
+    noon,
+    dayMinutes: Math.round(s.dayMinutes),
+    riseMin:    localMinutes(sunrise),
+    setMin:     localMinutes(sunset),
+    noonMin:    localMinutes(noon),
   };
+}
+
+/** Minute od lokalne polnoči po stenski uri (Europe/Ljubljana). */
+export function localMinutes(date) {
+  const key = localDateKey(date.getTime());
+  let h = 23;
+  while (h > 0 && zonedMs(key, h) > date.getTime()) h--;
+  return h * 60 + (date.getTime() - zonedMs(key, h)) / 60_000;
 }
 
 /**
@@ -103,46 +65,29 @@ export function goldenHour(sunrise, sunset) {
 // ——— LUNA ——————————————————————————————————————————————
 
 /**
- * Faza lune za dani datum
- * Referenca: mlaj 6. jan 2000, 18:14 UTC → JD 2451550.259
+ * Stanje Lune za dani trenutek.
+ * `phase` je lega v ciklu, izražena v dnevih (0 = mlaj, ~14,77 = polna Luna),
+ * izračunana iz dejanske elongacije.
  */
 export function moonPhase(date = new Date()) {
-  const SYNODIC    = 29.530_588_67;
-  const KNOWN_NEW  = 2_451_550.259;
-
-  const JD    = julianDate(date.getTime());
-  const phase = ((JD - KNOWN_NEW) % SYNODIC + SYNODIC) % SYNODIC;
-  const illum = Math.round((1 - Math.cos(2 * Math.PI * phase / SYNODIC)) / 2 * 100);
-
-  let name, emoji;
-  if      (phase <  1.85) { name = 'Mlaj';               emoji = '🌑'; }
-  else if (phase <  7.38) { name = 'Naraščajoči srp';    emoji = '🌒'; }
-  else if (phase <  9.22) { name = 'Prva četrtina';      emoji = '🌓'; }
-  else if (phase < 14.75) { name = 'Naraščajoč polmesec'; emoji = '🌔'; }
-  else if (phase < 16.61) { name = 'Polna luna';         emoji = '🌕'; }
-  else if (phase < 22.15) { name = 'Pojemajoč polmesec'; emoji = '🌖'; }
-  else if (phase < 23.99) { name = 'Zadnja četrtina';    emoji = '🌗'; }
-  else                    { name = 'Pojemajoči srp';     emoji = '🌘'; }
-
-  const daysToFull = ((14.75 - phase) % SYNODIC + SYNODIC) % SYNODIC;
-  const daysToNew  = ((      - phase) % SYNODIC + SYNODIC) % SYNODIC;
-
-  // Naslednja polna luna in mlaj (Date)
-  const msToFull = daysToFull * 86_400_000;
-  const msToNew  = daysToNew  * 86_400_000;
+  const m = moonState(date);
+  const phase = (m.elongation / 360) * SYNODIC;
+  const nextFull = nextPhaseTime(180, date);
+  const nextNew = nextPhaseTime(0, date);
+  const quarter = SYNODIC / 4;
 
   return {
     phase,
-    illum,
-    name,
-    emoji,
-    daysToFull: +daysToFull.toFixed(1),
-    daysToNew:  +daysToNew.toFixed(1),
-    nextFull:   new Date(date.getTime() + msToFull),
-    nextNew:    new Date(date.getTime() + msToNew),
+    illum: Math.round(m.illumination * 100),
+    name: m.name,
+    emoji: m.emoji,
+    daysToFull: +((nextFull - date) / DAY).toFixed(1),
+    daysToNew:  +((nextNew - date) / DAY).toFixed(1),
+    nextFull,
+    nextNew,
     /** Vpliv na plimo: spring (polna/mlaj) ali neap (četrtini) */
-    tideEffect: (phase < 2 || Math.abs(phase - 14.75) < 2) ? 'spring'
-              : (Math.abs(phase - 7.38) < 2 || Math.abs(phase - 22.15) < 2) ? 'neap'
+    tideEffect: (phase < 2 || phase > SYNODIC - 2 || Math.abs(phase - 2 * quarter) < 2) ? 'spring'
+              : (Math.abs(phase - quarter) < 2 || Math.abs(phase - 3 * quarter) < 2) ? 'neap'
               : 'normal',
   };
 }

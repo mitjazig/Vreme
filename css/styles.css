@@ -5003,3 +5003,22 @@ html[data-contrast="high"] .meteogram-day.is-wide {
   [data-agro-panel="vinograd"] .agro-tbl { font-size:.8rem; }
   [data-agro-panel="vinograd"] .agro-tbl th, [data-agro-panel="vinograd"] .agro-tbl td { padding:.3rem .22rem; }
 }
+
+/* ————— Sonce, Luna in nebo ————— */
+.sky-controls { display:flex; flex-wrap:wrap; gap:.5rem .75rem; align-items:center; margin:0 0 .8rem; font-size:.85rem; }
+.sky-controls label { display:flex; align-items:center; gap:.4rem; }
+.sky-controls select, .sky-controls input { min-height:40px; max-width:62vw; background:var(--bg-elevated); color:var(--text); border:1px solid rgba(148,163,184,.4); border-radius:8px; padding:0 .5rem; font:inherit; color-scheme:dark; }
+html[data-contrast="high"] .sky-controls input, html[data-contrast="high"] .sky-controls select { color-scheme:light; }
+.sky-controls .agro-status { margin:0; }
+.page-sky .agro-tabs .fw-toggle__btn[aria-selected="true"] { background:var(--accent-dim); border-color:var(--accent); color:var(--text); }
+.sky-wide { grid-column:1 / -1; }
+.sky-moonrow { display:flex; align-items:center; gap:1rem; margin-bottom:.6rem; }
+.sky-moonrow .agro-big { margin:0; }
+.sky-moon { flex:none; }
+.sky-moon__dark { fill:#26344a; stroke:rgba(148,163,184,.5); stroke-width:1.5; }
+.sky-moon__lit { fill:#f1f0dd; }
+html[data-contrast="high"] .sky-moon__lit { fill:#fde68a; }
+.sky-slider { display:block; margin-top:.5rem; }
+.sky-slider input { width:100%; min-height:32px; accent-color:var(--accent); }
+.visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.sun-strip__more { display:block; margin-top:.5rem; font-size:.82rem; text-align:right; }

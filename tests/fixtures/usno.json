@@ -1,0 +1,755 @@
+{
+ "source": "U.S. Naval Observatory, https://aa.usno.navy.mil/data/api",
+ "days": [
+  {
+   "name": "Rakitovec zima",
+   "date": "2026-12-11",
+   "lat": 45.4696,
+   "lon": 13.9714,
+   "tz": 1,
+   "sun": [
+    {
+     "phen": "Begin Civil Twilight",
+     "time": "07:00"
+    },
+    {
+     "phen": "Rise",
+     "time": "07:34"
+    },
+    {
+     "phen": "Upper Transit",
+     "time": "11:57"
+    },
+    {
+     "phen": "Set",
+     "time": "16:21"
+    },
+    {
+     "phen": "End Civil Twilight",
+     "time": "16:55"
+    }
+   ],
+   "moon": [
+    {
+     "phen": "Rise",
+     "time": "09:47"
+    },
+    {
+     "phen": "Upper Transit",
+     "time": "13:57"
+    },
+    {
+     "phen": "Set",
+     "time": "18:12"
+    }
+   ],
+   "fracillum": "5%"
+  },
+  {
+   "name": "Rakitovec začetek poletnega časa",
+   "date": "2027-03-28",
+   "lat": 45.4696,
+   "lon": 13.9714,
+   "tz": 2,
+   "sun": [
+    {
+     "phen": "Begin Civil Twilight",
+     "time": "06:23"
+    },
+    {
+     "phen": "Rise",
+     "time": "06:53"
+    },
+    {
+     "phen": "Upper Transit",
+     "time": "13:09"
+    },
+    {
+     "phen": "Set",
+     "time": "19:27"
+    },
+    {
+     "phen": "End Civil Twilight",
+     "time": "19:56"
+    }
+   ],
+   "moon": [
+    {
+     "phen": "Rise",
+     "time": "01:40"
+    },
+    {
+     "phen": "Upper Transit",
+     "time": "05:42"
+    },
+    {
+     "phen": "Set",
+     "time": "09:42"
+    }
+   ],
+   "fracillum": "65%"
+  },
+  {
+   "name": "Koper poletni solsticij",
+   "date": "2027-06-21",
+   "lat": 45.5481,
+   "lon": 13.7302,
+   "tz": 2,
+   "sun": [
+    {
+     "phen": "Begin Civil Twilight",
+     "time": "04:38"
+    },
+    {
+     "phen": "Rise",
+     "time": "05:16"
+    },
+    {
+     "phen": "Upper Transit",
+     "time": "13:07"
+    },
+    {
+     "phen": "Set",
+     "time": "20:58"
+    },
+    {
+     "phen": "End Civil Twilight",
+     "time": "21:36"
+    }
+   ],
+   "moon": [
+    {
+     "phen": "Upper Transit",
+     "time": "02:43"
+    },
+    {
+     "phen": "Set",
+     "time": "07:09"
+    },
+    {
+     "phen": "Rise",
+     "time": "22:53"
+    }
+   ],
+   "fracillum": "95%"
+  },
+  {
+   "name": "Ljubljana konec poletnega časa",
+   "date": "2027-10-31",
+   "lat": 46.0569,
+   "lon": 14.5058,
+   "tz": 1,
+   "sun": [
+    {
+     "phen": "Begin Civil Twilight",
+     "time": "06:09"
+    },
+    {
+     "phen": "Rise",
+     "time": "06:41"
+    },
+    {
+     "phen": "Upper Transit",
+     "time": "11:46"
+    },
+    {
+     "phen": "Set",
+     "time": "16:50"
+    },
+    {
+     "phen": "End Civil Twilight",
+     "time": "17:21"
+    }
+   ],
+   "moon": [
+    {
+     "phen": "Rise",
+     "time": "09:05"
+    },
+    {
+     "phen": "Upper Transit",
+     "time": "13:20"
+    },
+    {
+     "phen": "Set",
+     "time": "17:30"
+    }
+   ],
+   "fracillum": "4%"
+  },
+  {
+   "name": "Koper prestopni dan",
+   "date": "2028-02-29",
+   "lat": 45.5481,
+   "lon": 13.7302,
+   "tz": 1,
+   "sun": [
+    {
+     "phen": "Begin Civil Twilight",
+     "time": "06:15"
+    },
+    {
+     "phen": "Rise",
+     "time": "06:45"
+    },
+    {
+     "phen": "Upper Transit",
+     "time": "12:17"
+    },
+    {
+     "phen": "Set",
+     "time": "17:51"
+    },
+    {
+     "phen": "End Civil Twilight",
+     "time": "18:21"
+    }
+   ],
+   "moon": [
+    {
+     "phen": "Rise",
+     "time": "07:50"
+    },
+    {
+     "phen": "Upper Transit",
+     "time": "14:58"
+    },
+    {
+     "phen": "Set",
+     "time": "22:20"
+    }
+   ],
+   "fracillum": "14%"
+  },
+  {
+   "name": "Tromso polarni dan",
+   "date": "2027-06-21",
+   "lat": 69.6492,
+   "lon": 18.9553,
+   "tz": 2,
+   "sun": [
+    {
+     "phen": "Object continuously above the Horizon",
+     "time": null
+    },
+    {
+     "phen": "Object continuously above the Twilight Limit",
+     "time": null
+    },
+    {
+     "phen": "Lower Transit",
+     "time": "00:46"
+    },
+    {
+     "phen": "Upper Transit",
+     "time": "12:46"
+    }
+   ],
+   "moon": [
+    {
+     "phen": "Object continuously below the Horizon",
+     "time": null
+    }
+   ],
+   "fracillum": "95%"
+  },
+  {
+   "name": "Tromso polarna noc",
+   "date": "2027-12-21",
+   "lat": 69.6492,
+   "lon": 18.9553,
+   "tz": 1,
+   "sun": [
+    {
+     "phen": "Object continuously below the Horizon",
+     "time": null
+    },
+    {
+     "phen": "Begin Civil Twilight",
+     "time": "09:31"
+    },
+    {
+     "phen": "End Civil Twilight",
+     "time": "13:53"
+    }
+   ],
+   "moon": [
+    {
+     "phen": "Rise",
+     "time": "01:25"
+    },
+    {
+     "phen": "Upper Transit",
+     "time": "06:14"
+    },
+    {
+     "phen": "Set",
+     "time": "10:36"
+    }
+   ],
+   "fracillum": "38%"
+  },
+  {
+   "name": "Koper brez luninega vzhoda",
+   "date": "2027-01-28",
+   "lat": 45.5481,
+   "lon": 13.7302,
+   "tz": 1,
+   "sun": [
+    {
+     "phen": "Begin Civil Twilight",
+     "time": "06:59"
+    },
+    {
+     "phen": "Rise",
+     "time": "07:31"
+    },
+    {
+     "phen": "Upper Transit",
+     "time": "12:18"
+    },
+    {
+     "phen": "Set",
+     "time": "17:05"
+    },
+    {
+     "phen": "End Civil Twilight",
+     "time": "17:37"
+    }
+   ],
+   "moon": [
+    {
+     "phen": "Upper Transit",
+     "time": "04:53"
+    },
+    {
+     "phen": "Set",
+     "time": "10:02"
+    }
+   ],
+   "fracillum": "60%"
+  },
+  {
+   "name": "Koper brez luninega zahoda",
+   "date": "2027-01-15",
+   "lat": 45.5481,
+   "lon": 13.7302,
+   "tz": 1,
+   "sun": [
+    {
+     "phen": "Begin Civil Twilight",
+     "time": "07:09"
+    },
+    {
+     "phen": "Rise",
+     "time": "07:42"
+    },
+    {
+     "phen": "Upper Transit",
+     "time": "12:14"
+    },
+    {
+     "phen": "Set",
+     "time": "16:47"
+    },
+    {
+     "phen": "End Civil Twilight",
+     "time": "17:21"
+    }
+   ],
+   "moon": [
+    {
+     "phen": "Rise",
+     "time": "10:43"
+    },
+    {
+     "phen": "Upper Transit",
+     "time": "17:45"
+    }
+   ],
+   "fracillum": "46%"
+  }
+ ],
+ "phases": [
+  {
+   "day": 7,
+   "month": 1,
+   "phase": "New Moon",
+   "time": "20:24",
+   "year": 2027
+  },
+  {
+   "day": 15,
+   "month": 1,
+   "phase": "First Quarter",
+   "time": "20:34",
+   "year": 2027
+  },
+  {
+   "day": 22,
+   "month": 1,
+   "phase": "Full Moon",
+   "time": "12:17",
+   "year": 2027
+  },
+  {
+   "day": 29,
+   "month": 1,
+   "phase": "Last Quarter",
+   "time": "10:55",
+   "year": 2027
+  },
+  {
+   "day": 6,
+   "month": 2,
+   "phase": "New Moon",
+   "time": "15:56",
+   "year": 2027
+  },
+  {
+   "day": 14,
+   "month": 2,
+   "phase": "First Quarter",
+   "time": "07:58",
+   "year": 2027
+  },
+  {
+   "day": 20,
+   "month": 2,
+   "phase": "Full Moon",
+   "time": "23:23",
+   "year": 2027
+  },
+  {
+   "day": 28,
+   "month": 2,
+   "phase": "Last Quarter",
+   "time": "05:16",
+   "year": 2027
+  },
+  {
+   "day": 8,
+   "month": 3,
+   "phase": "New Moon",
+   "time": "09:29",
+   "year": 2027
+  },
+  {
+   "day": 15,
+   "month": 3,
+   "phase": "First Quarter",
+   "time": "16:25",
+   "year": 2027
+  },
+  {
+   "day": 22,
+   "month": 3,
+   "phase": "Full Moon",
+   "time": "10:44",
+   "year": 2027
+  },
+  {
+   "day": 30,
+   "month": 3,
+   "phase": "Last Quarter",
+   "time": "00:54",
+   "year": 2027
+  },
+  {
+   "day": 6,
+   "month": 4,
+   "phase": "New Moon",
+   "time": "23:51",
+   "year": 2027
+  },
+  {
+   "day": 13,
+   "month": 4,
+   "phase": "First Quarter",
+   "time": "22:56",
+   "year": 2027
+  },
+  {
+   "day": 20,
+   "month": 4,
+   "phase": "Full Moon",
+   "time": "22:27",
+   "year": 2027
+  },
+  {
+   "day": 28,
+   "month": 4,
+   "phase": "Last Quarter",
+   "time": "20:18",
+   "year": 2027
+  },
+  {
+   "day": 6,
+   "month": 5,
+   "phase": "New Moon",
+   "time": "10:58",
+   "year": 2027
+  },
+  {
+   "day": 13,
+   "month": 5,
+   "phase": "First Quarter",
+   "time": "04:44",
+   "year": 2027
+  },
+  {
+   "day": 20,
+   "month": 5,
+   "phase": "Full Moon",
+   "time": "10:59",
+   "year": 2027
+  },
+  {
+   "day": 28,
+   "month": 5,
+   "phase": "Last Quarter",
+   "time": "13:58",
+   "year": 2027
+  },
+  {
+   "day": 4,
+   "month": 6,
+   "phase": "New Moon",
+   "time": "19:40",
+   "year": 2027
+  },
+  {
+   "day": 11,
+   "month": 6,
+   "phase": "First Quarter",
+   "time": "10:56",
+   "year": 2027
+  },
+  {
+   "day": 19,
+   "month": 6,
+   "phase": "Full Moon",
+   "time": "00:44",
+   "year": 2027
+  },
+  {
+   "day": 27,
+   "month": 6,
+   "phase": "Last Quarter",
+   "time": "04:54",
+   "year": 2027
+  },
+  {
+   "day": 4,
+   "month": 7,
+   "phase": "New Moon",
+   "time": "03:02",
+   "year": 2027
+  },
+  {
+   "day": 10,
+   "month": 7,
+   "phase": "First Quarter",
+   "time": "18:39",
+   "year": 2027
+  },
+  {
+   "day": 18,
+   "month": 7,
+   "phase": "Full Moon",
+   "time": "15:45",
+   "year": 2027
+  },
+  {
+   "day": 26,
+   "month": 7,
+   "phase": "Last Quarter",
+   "time": "16:55",
+   "year": 2027
+  },
+  {
+   "day": 2,
+   "month": 8,
+   "phase": "New Moon",
+   "time": "10:05",
+   "year": 2027
+  },
+  {
+   "day": 9,
+   "month": 8,
+   "phase": "First Quarter",
+   "time": "04:54",
+   "year": 2027
+  },
+  {
+   "day": 17,
+   "month": 8,
+   "phase": "Full Moon",
+   "time": "07:29",
+   "year": 2027
+  },
+  {
+   "day": 25,
+   "month": 8,
+   "phase": "Last Quarter",
+   "time": "02:27",
+   "year": 2027
+  },
+  {
+   "day": 31,
+   "month": 8,
+   "phase": "New Moon",
+   "time": "17:41",
+   "year": 2027
+  },
+  {
+   "day": 7,
+   "month": 9,
+   "phase": "First Quarter",
+   "time": "18:31",
+   "year": 2027
+  },
+  {
+   "day": 15,
+   "month": 9,
+   "phase": "Full Moon",
+   "time": "23:03",
+   "year": 2027
+  },
+  {
+   "day": 23,
+   "month": 9,
+   "phase": "Last Quarter",
+   "time": "10:20",
+   "year": 2027
+  },
+  {
+   "day": 30,
+   "month": 9,
+   "phase": "New Moon",
+   "time": "02:36",
+   "year": 2027
+  },
+  {
+   "day": 7,
+   "month": 10,
+   "phase": "First Quarter",
+   "time": "11:47",
+   "year": 2027
+  },
+  {
+   "day": 15,
+   "month": 10,
+   "phase": "Full Moon",
+   "time": "13:47",
+   "year": 2027
+  },
+  {
+   "day": 22,
+   "month": 10,
+   "phase": "Last Quarter",
+   "time": "17:29",
+   "year": 2027
+  },
+  {
+   "day": 29,
+   "month": 10,
+   "phase": "New Moon",
+   "time": "13:36",
+   "year": 2027
+  },
+  {
+   "day": 6,
+   "month": 11,
+   "phase": "First Quarter",
+   "time": "08:00",
+   "year": 2027
+  },
+  {
+   "day": 14,
+   "month": 11,
+   "phase": "Full Moon",
+   "time": "03:26",
+   "year": 2027
+  },
+  {
+   "day": 21,
+   "month": 11,
+   "phase": "Last Quarter",
+   "time": "00:48",
+   "year": 2027
+  },
+  {
+   "day": 28,
+   "month": 11,
+   "phase": "New Moon",
+   "time": "03:24",
+   "year": 2027
+  },
+  {
+   "day": 6,
+   "month": 12,
+   "phase": "First Quarter",
+   "time": "05:22",
+   "year": 2027
+  },
+  {
+   "day": 13,
+   "month": 12,
+   "phase": "Full Moon",
+   "time": "16:09",
+   "year": 2027
+  },
+  {
+   "day": 20,
+   "month": 12,
+   "phase": "Last Quarter",
+   "time": "09:11",
+   "year": 2027
+  }
+ ],
+ "seasons2027": [
+  {
+   "day": 3,
+   "month": 1,
+   "phenom": "Perihelion",
+   "time": "02:33",
+   "year": 2027
+  },
+  {
+   "day": 20,
+   "month": 3,
+   "phenom": "Equinox",
+   "time": "20:25",
+   "year": 2027
+  },
+  {
+   "day": 21,
+   "month": 6,
+   "phenom": "Solstice",
+   "time": "14:11",
+   "year": 2027
+  },
+  {
+   "day": 5,
+   "month": 7,
+   "phenom": "Aphelion",
+   "time": "05:06",
+   "year": 2027
+  },
+  {
+   "day": 23,
+   "month": 9,
+   "phenom": "Equinox",
+   "time": "06:02",
+   "year": 2027
+  },
+  {
+   "day": 22,
+   "month": 12,
+   "phenom": "Solstice",
+   "time": "02:42",
+   "year": 2027
+  }
+ ]
+}
