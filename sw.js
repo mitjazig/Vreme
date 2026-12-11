@@ -1,4 +1,4 @@
-const CACHE = 'vreme-pwa-static-v96';
+const CACHE = 'vreme-pwa-static-v97';
 
 const PWS_STATION = 'IKOPER43';
 const PWS_API_KEY = '422e0bf8dee443c2ae0bf8dee4e3c22c';
@@ -12,6 +12,17 @@ const ASSETS = [
   './agro.html',
   './klima.html',
   './verifikacija.html',
+  './nebo.html',
+  './vendor/astronomy.js',
+  './js/astro.js',
+  './js/sky-core.js',
+  './js/sky-sun.js',
+  './js/sky-moon.js',
+  './js/sky-location.js',
+  './js/sky-ui.js',
+  './js/nebo-page.js',
+  './js/fun-facts.js',
+  './js/lightning.js',
   './records.html',
   './lokacija.html',
   './sreca.html',
