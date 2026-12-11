@@ -1,4 +1,4 @@
-const CACHE = 'vreme-pwa-static-v95';
+const CACHE = 'vreme-pwa-static-v96';
 
 const PWS_STATION = 'IKOPER43';
 const PWS_API_KEY = '422e0bf8dee443c2ae0bf8dee4e3c22c';
@@ -49,6 +49,8 @@ const ASSETS = [
   './js/agro-frost.js',
   './js/agro-olive.js',
   './js/agro-olive-ui.js',
+  './js/agro-vine.js',
+  './js/agro-vine-ui.js',
   './js/verif-config.js',
   './js/verif-metrics.js',
   './js/verif-data.js',
