@@ -4940,3 +4940,9 @@ html[data-contrast="high"] .meteogram-day.is-wide {
   body.page-klima #klima-report { position:absolute; left:0; top:0; width:100%; background:#fff !important; border:0; box-shadow:none; backdrop-filter:none; }
 }
 #klima-home { padding:0 1rem 1rem; }
+.agro-near { color:#fbbf24; }
+.agro-note .inline-link { display:inline; min-height:0; padding:0; margin:0; line-height:inherit; }
+@media (max-width:480px) {
+  [data-agro-panel="oljka"] .agro-tbl { font-size:.8rem; }
+  [data-agro-panel="oljka"] .agro-tbl th, [data-agro-panel="oljka"] .agro-tbl td { padding:.3rem .22rem; }
+}
