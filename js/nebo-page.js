@@ -17,8 +17,11 @@ const state = { loc: initialLocation(), dateKey: today(), tab: tabFromHash() };
 
 function render() {
   document.querySelectorAll('[data-sky-tab]').forEach((b) => {
-    b.setAttribute('aria-selected', String(b.dataset.skyTab === state.tab));
+    const on = b.dataset.skyTab === state.tab;
+    b.setAttribute('aria-selected', String(on));
+    b.tabIndex = on ? 0 : -1; // roving tabindex: v zavihke se vstopi z enim Tab
   });
+  root.setAttribute('aria-labelledby', `sky-tab-${state.tab}`);
   $('sky-date').value = state.dateKey;
   try {
     renderSky(root, state);
@@ -61,6 +64,16 @@ document.querySelectorAll('[data-sky-tab]').forEach((b) => b.addEventListener('c
   history.replaceState(null, '', `${location.search}#${state.tab}`);
   render();
 }));
+$('sky-tab-pregled').parentElement.addEventListener('keydown', (e) => {
+  const i = TAB_IDS.indexOf(state.tab);
+  const to = { ArrowRight: (i + 1) % TAB_IDS.length, ArrowLeft: (i + TAB_IDS.length - 1) % TAB_IDS.length, Home: 0, End: TAB_IDS.length - 1 }[e.key];
+  if (to == null) return;
+  e.preventDefault();
+  state.tab = TAB_IDS[to];
+  history.replaceState(null, '', `${location.search}#${state.tab}`);
+  render();
+  $(`sky-tab-${state.tab}`).focus();
+});
 window.addEventListener('hashchange', () => { state.tab = tabFromHash(); render(); });
 
 setInterval(() => { if (!document.hidden) updateNow(root, state); }, 60_000);

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { A, dayBounds, addDays, compass, localDateKey } from '../js/sky-core.js';
 import { sunDay, dayLength, upcomingSeasons, yearDayLengths } from '../js/sky-sun.js';
+import { sunriseSunset, moonPhase, localMinutes } from '../js/astro.js';
 import { moonDay, moonState, moonAge, nextQuarters, nextApsides, phaseName } from '../js/sky-moon.js';
 
 const ref = JSON.parse(fs.readFileSync(new URL('./fixtures/usno.json', import.meta.url)));
@@ -145,6 +146,41 @@ test('dogodki ostanejo znotraj lokalnega dne', () => {
     for (const e of [m.rise, m.set, m.transit]) if (e) assert.equal(localDateKey(e.getTime()), k);
   }
   assert.ok(dayLength(KOPER, '2027-03-28') > 700);
+});
+
+/* ——— vmesnik astro.js ——— */
+test('astro.js: sunriseSunset po lokalni uri, zaokroženo na minuto', () => {
+  const s = sunriseSunset(new Date(2026, 11, 11, 12), 45.4696, 13.9714);
+  assert.equal(s.sunrise.getTime() % 60_000, 0);
+  assert.equal(s.riseMin, 7 * 60 + 34);
+  assert.equal(s.setMin, 16 * 60 + 21);
+  assert.equal(s.noonMin, 11 * 60 + 57);
+  assert.equal(s.dayMinutes, 527);
+  // poleti (CEST) so minute še vedno stenska ura
+  const j = sunriseSunset(new Date(2027, 5, 21, 12), 45.5481, 13.7302);
+  assert.equal(j.riseMin, 5 * 60 + 16);
+  assert.equal(j.setMin, 20 * 60 + 58);
+  assert.equal(sunriseSunset(new Date(2027, 5, 21, 12), 69.6492, 18.9553), null);
+});
+
+test('astro.js: localMinutes ob prehodu na poletni in zimski čas', () => {
+  assert.equal(localMinutes(new Date('2027-03-28T00:30:00Z')), 90);   // 01:30 CET
+  assert.equal(localMinutes(new Date('2027-03-28T01:30:00Z')), 210);  // 03:30 CEST (02:xx ne obstaja)
+  assert.equal(localMinutes(new Date('2027-10-30T22:30:00Z')), 30);   // 00:30 CEST
+  assert.equal(localMinutes(new Date('2027-10-31T01:30:00Z')), 150);  // 02:30 CET (po preklopu)
+  assert.equal(localMinutes(new Date('2027-10-31T23:30:00Z')), 30);   // 00:30 CET
+});
+
+test('astro.js: moonPhase ohrani pogodbo (dnevi cikla, naslednji dogodki)', () => {
+  const m = moonPhase(new Date('2026-12-14T12:00:00Z'));
+  assert.ok(m.phase > 4 && m.phase < 6);
+  assert.equal(m.illum, Math.round(moonState(new Date('2026-12-14T12:00:00Z')).illumination * 100));
+  assert.ok(m.nextFull > new Date('2026-12-14T12:00:00Z') && m.nextNew > m.nextFull);
+  near(m.nextFull, Date.UTC(2026, 11, 24, 1, 28), 3, 'naslednja polna luna');
+  assert.equal(m.tideEffect, 'normal');
+  assert.equal(moonPhase(new Date('2026-12-24T01:28:00Z')).tideEffect, 'spring');
+  assert.equal(moonPhase(new Date('2026-12-17T05:42:00Z')).tideEffect, 'neap');
+  assert.ok(m.phase < 14.7653 === moonState(new Date('2026-12-14T12:00:00Z')).waxing);
 });
 
 console.log(`sky: ${n} testov uspešnih`);

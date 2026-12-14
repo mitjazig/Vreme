@@ -52,11 +52,11 @@
         <span id="sky-msg" class="agro-status agro-status--warn" role="status"></span>
       </div>
       <div class="agro-tabs" role="tablist" aria-label="Sonce, Luna in nebo">
-        <button type="button" role="tab" class="fw-toggle__btn" data-sky-tab="pregled" aria-selected="true">Pregled</button>
-        <button type="button" role="tab" class="fw-toggle__btn" data-sky-tab="sonce" aria-selected="false">Sonce</button>
-        <button type="button" role="tab" class="fw-toggle__btn" data-sky-tab="luna" aria-selected="false">Luna</button>
+        <button type="button" role="tab" class="fw-toggle__btn" id="sky-tab-pregled" aria-controls="sky-root" data-sky-tab="pregled" aria-selected="true">Pregled</button>
+        <button type="button" role="tab" class="fw-toggle__btn" id="sky-tab-sonce" aria-controls="sky-root" data-sky-tab="sonce" aria-selected="false">Sonce</button>
+        <button type="button" role="tab" class="fw-toggle__btn" id="sky-tab-luna" aria-controls="sky-root" data-sky-tab="luna" aria-selected="false">Luna</button>
       </div>
-      <div id="sky-root" class="agro-root"><p class="forecast-loading">Računam…</p></div>
+      <div id="sky-root" class="agro-root" role="tabpanel" tabindex="-1"><p class="forecast-loading">Računam…</p></div>
       <p class="live-hint">Vsi izračuni nastanejo v tvoji napravi in delujejo tudi brez povezave. Knjižnica: <a class="inline-link" href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener">Astronomy Engine</a> (MIT). Preverjeno proti podatkom <a class="inline-link" href="https://aa.usno.navy.mil/data/api" target="_blank" rel="noopener">U.S. Naval Observatory</a>.</p>
     </main>
 
